@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI + 生命科学 · 中国大陆公司工作台 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+:root{
+  --bg:#F6F7F9; --card:#FFFFFF; --ink:#16222E; --muted:#67757F; --faint:#94A1AC;
+  --line:#E4E9ED; --line-2:#EFF2F5;
+  --accent:#1B4F72; --accent-l:#ECF3F8; --accent-2:#2F6D8E;
+  --amber:#9C6B1B; --amber-l:#FBF3E3;
+  --red:#A63A2E; --red-l:#FBEDEB;
+  --green:#1C7256; --green-l:#E9F4EF;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--ink);font-size:13.5px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ---------- top ---------- */
+.topbar{background:linear-gradient(112deg,#14314A 0%,#1B4F72 58%,#215B80 100%);color:#fff;padding:22px 0 20px}
+.tb-in{max-width:1420px;margin:0 auto;padding:0 32px;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.eyebrow{font-size:10.5px;letter-spacing:2.4px;text-transform:uppercase;opacity:.62;margin-bottom:6px}
+.topbar h1{font-size:21px;font-weight:600;letter-spacing:.3px}
+.topbar h1 span{font-weight:300;opacity:.8}
+.tb-sub{font-size:11.5px;opacity:.72;margin-top:7px;line-height:1.7}
+.tb-kpi{display:flex;gap:26px}
+.tb-kpi div{text-align:right}
+.tb-kpi b{display:block;font-size:20px;font-weight:600;line-height:1.2}
+.tb-kpi i{font-style:normal;font-size:10.5px;opacity:.62;letter-spacing:.5px}
+
+/* ---------- tabs ---------- */
+.tabs{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.tabs-in{max-width:1420px;margin:0 auto;padding:0 32px;display:flex;gap:2px;overflow-x:auto}
+.tab{padding:13px 16px 12px;font-size:13px;color:var(--muted);cursor:pointer;white-space:nowrap;
+  border-bottom:2px solid transparent;transition:.15s;user-select:none}
+.tab:hover{color:var(--accent)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tab .cnt{font-size:11px;color:var(--faint);margin-left:4px;font-weight:400}
+
+/* ---------- layout ---------- */
+.main{max-width:1420px;margin:0 auto;padding:22px 32px 64px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px 20px;margin-bottom:16px}
+.panel-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:3px}
+.panel h2{font-size:14px;font-weight:600;letter-spacing:.2px}
+.panel .desc{font-size:11.5px;color:var(--faint);margin-bottom:14px;line-height:1.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid2 > .panel{margin-bottom:0}
+.chart{width:100%;height:246px}
+
+/* ---------- stat strip ---------- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px 17px 14px;position:relative;overflow:hidden}
+.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent-2);opacity:.55}
+.stat .l{font-size:11.5px;color:var(--muted)}
+.stat .n{font-size:26px;font-weight:600;letter-spacing:-.3px;line-height:1.25;margin-top:1px}
+.stat .n small{font-size:12px;font-weight:400;color:var(--faint);margin-left:3px}
+.stat .x{font-size:10.5px;color:var(--faint);margin-top:2px}
+
+/* ---------- module cards ---------- */
+.mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mod{background:#fff;border:1px solid var(--line);border-radius:8px;padding:15px 16px 14px;cursor:pointer;
+  transition:.16s;position:relative;overflow:hidden}
+.mod:hover{border-color:#C9D6DF;transform:translateY(-1px);box-shadow:0 4px 14px rgba(22,49,72,.06)}
+.mod .bar{position:absolute;left:0;right:0;top:0;height:2px}
+.mod .nm{font-size:13px;font-weight:600;display:flex;align-items:baseline;gap:6px}
+.mod .nm em{font-style:normal;font-size:17px;font-weight:600;margin-left:auto}
+.mod .ds{font-size:11px;color:var(--faint);margin-top:6px;line-height:1.6;min-height:34px}
+.mod .ft{display:flex;gap:12px;font-size:10.5px;color:var(--muted);margin-top:9px;padding-top:8px;border-top:1px dashed var(--line)}
+.mod .ft b{font-weight:600;color:var(--ink)}
+
+/* ---------- toolbar / filters ---------- */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg label{font-size:10.5px;color:var(--faint);letter-spacing:.3px}
+select,input[type=text]{font-family:inherit;font-size:12.5px;padding:6px 9px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;color:var(--ink);min-width:118px;outline:none;transition:.15s}
+select:focus,input[type=text]:focus{border-color:var(--accent-2);box-shadow:0 0 0 3px rgba(47,109,142,.08)}
+input.search{min-width:236px}
+.btn{font-family:inherit;font-size:12px;padding:6px 12px;border:1px solid var(--line);background:#fff;
+  border-radius:6px;cursor:pointer;color:var(--muted);transition:.15s}
+.btn:hover{border-color:#C9D6DF;color:var(--accent)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ghost{border-style:dashed}
+.active-filters{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+.af{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;background:var(--accent-l);color:var(--accent);
+  border-radius:5px;padding:2px 4px 2px 8px}
+.af b{font-weight:600}
+.af span{cursor:pointer;width:14px;height:14px;line-height:12px;text-align:center;border-radius:3px;opacity:.6}
+.af span:hover{background:rgba(27,79,114,.14);opacity:1}
+
+/* ---------- table ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:#FAFBFC;color:var(--muted);font-weight:600;font-size:11.5px;text-align:left;
+  padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2}
+thead th.s{cursor:pointer;user-select:none}
+thead th.s:hover{color:var(--accent);background:var(--accent-l)}
+thead th .ar{font-size:9px;opacity:.5;margin-left:3px}
+tbody td{padding:9px 11px;border-bottom:1px solid var(--line-2);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:.12s}
+tbody tr:hover{background:#FBFCFD}
+tr.clickable{cursor:pointer}
+.co{font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.co:hover{color:var(--accent)}
+.co .lk{font-size:9.5px;font-weight:400;color:var(--faint);border:1px solid var(--line);border-radius:3px;padding:0 4px;letter-spacing:.2px}
+.tk{color:var(--muted);font-size:11.5px;max-width:330px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.arrow{color:#C6D2DA;font-size:13px}
+
+/* tags */
+.tag{display:inline-block;font-size:11px;line-height:1.55;padding:1px 7px;border-radius:4px;cursor:pointer;
+  border:1px solid transparent;white-space:nowrap;transition:.13s}
+.tag:hover{filter:brightness(.97);text-decoration:underline;text-underline-offset:2px}
+.tag.mod{border-color:currentColor}
+.tag.city{background:#F2F4F6;color:#4C5A66}
+.tag.stage{background:var(--accent-l);color:var(--accent)}
+.tag.stage.none{background:#F2F4F6;color:var(--faint)}
+.tag.amber{background:var(--amber-l);color:var(--amber)}
+.tag.green{background:var(--green-l);color:var(--green)}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:1px}
+
+/* amount bar */
+.amt{display:flex;align-items:center;gap:7px;min-width:96px}
+.amt .tr{width:44px;height:4px;background:#EDF1F4;border-radius:2px;overflow:hidden;flex:0 0 44px}
+.amt .tr i{display:block;height:100%;background:var(--accent-2);opacity:.72;border-radius:2px}
+.amt .v{font-size:12px;color:var(--ink);white-space:nowrap}
+
+/* leaderboard */
+.lb{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.lb-row{display:grid;grid-template-columns:20px 1fr 62px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line-2);cursor:pointer}
+.lb-row:hover .nm{color:var(--accent)}
+.lb-row .i{font-size:10.5px;color:var(--faint);text-align:right}
+.lb-row .nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-row .nm em{font-style:normal;color:var(--faint);font-size:10.5px;margin-left:5px}
+.lb-row .vv{font-size:12px;text-align:right;color:var(--accent);font-weight:600}
+.lb-track{grid-column:2/3;height:3px;background:#F0F3F5;border-radius:2px;margin-top:-4px;margin-bottom:2px}
+
+/* ---------- drawer ---------- */
+.mask{position:fixed;inset:0;background:rgba(16,32,46,.36);opacity:0;pointer-events:none;transition:.22s;z-index:60}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:720px;max-width:94vw;background:#fff;z-index:61;
+  transform:translateX(102%);transition:transform .26s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column;
+  box-shadow:-16px 0 40px rgba(16,32,46,.12)}
+.drawer.on{transform:none}
+.dw-hd{padding:22px 26px 16px;border-bottom:1px solid var(--line);position:relative;background:linear-gradient(180deg,#FCFDFE,#fff)}
+.dw-eye{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent-2);margin-bottom:6px}
+.dw-hd h2{font-size:20px;font-weight:600;letter-spacing:.2px;line-height:1.35;padding-right:34px}
+.dw-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.dw-x{position:absolute;top:18px;right:20px;width:28px;height:28px;border-radius:6px;border:1px solid var(--line);
+  background:#fff;color:var(--muted);cursor:pointer;font-size:15px;line-height:1}
+.dw-x:hover{background:var(--accent-l);color:var(--accent)}
+.dw-bd{overflow-y:auto;padding:18px 26px 28px;flex:1}
+.dw-lead{font-size:12.5px;color:#3A4A57;background:var(--accent-l);border-left:2px solid var(--accent-2);
+  border-radius:0 6px 6px 0;padding:10px 13px;margin-bottom:16px;line-height:1.75}
+.sec{margin-bottom:18px}
+.sec h3{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);
+  margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sec h3:after{content:"";height:1px;background:var(--line);flex:1}
+.sec p{font-size:12.5px;color:#33424F;line-height:1.8;white-space:pre-wrap}
+.kv{display:grid;grid-template-columns:78px 1fr;gap:6px 12px;font-size:12.5px}
+.kv dt{color:var(--faint);font-size:11.5px;padding-top:1px}
+.kv dd{color:#283743}
+.ev{border-left:1px solid var(--line);margin-left:4px;padding-left:14px;position:relative;padding-bottom:11px}
+.ev:last-child{padding-bottom:0}
+.ev:before{content:"";position:absolute;left:-3.5px;top:6px;width:6px;height:6px;border-radius:50%;
+  background:#fff;border:1.5px solid var(--accent-2)}
+.ev .d{font-size:11px;color:var(--accent);letter-spacing:.3px}
+.ev .r{font-size:12.5px;font-weight:600}
+.ev .a{font-size:12px;color:var(--muted)}
+.bd-item{border:1px solid var(--line);border-radius:7px;padding:11px 14px;margin-bottom:9px;background:#fff;transition:.15s}
+.bd-item:hover{border-color:#CBD8E0;box-shadow:0 2px 10px rgba(22,49,72,.05)}
+.bd-item .h{font-size:12px;font-weight:600}
+.bd-item .h em{font-style:normal;color:var(--faint);font-weight:400;margin:0 5px}
+.bd-item .m{font-size:11.5px;color:var(--muted);margin-top:2px}
+.bd-top{display:flex;align-items:flex-start;gap:14px}
+.bd-pp{flex:1;min-width:0;font-size:13px;line-height:1.6}
+.bd-pp b{font-weight:600}
+.bd-pp i{font-style:normal;color:#C2CDD5;margin:0 7px}
+.bd-pp span{color:#2C4757}
+.bd-pp em{font-style:normal;font-size:10.5px;color:var(--faint);margin-left:9px;border:1px solid var(--line);
+  border-radius:3px;padding:0 5px;vertical-align:1px}
+.bd-amt{text-align:right;white-space:nowrap;line-height:1.3}
+.bd-amt b{font-size:16.5px;font-weight:600;color:var(--accent);letter-spacing:-.2px}
+.bd-amt span{display:block;font-size:10px;color:var(--faint);margin-top:1px}
+.bd-sub{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:9px;line-height:1.65}
+.bd-sub .k{color:var(--faint);flex:0 0 30px}
+.callout{background:var(--amber-l);border:1px solid #F0E2C4;border-radius:6px;padding:10px 12px;font-size:12px;color:#6E4E14;line-height:1.75}
+.callout.g{background:var(--green-l);border-color:#CFE7DC;color:#14563F}
+.dw-ft{border-top:1px solid var(--line);padding:11px 26px;display:flex;align-items:center;justify-content:space-between;background:#FCFDFE}
+.dw-ft .btn{padding:5px 11px}
+.dw-ft .mid{font-size:11px;color:var(--faint)}
+
+/* ---------- misc ---------- */
+.empty{text-align:center;padding:52px 20px;color:var(--faint);font-size:12.5px}
+.note{font-size:11.5px;color:var(--muted);line-height:1.85;background:#FBFCFD;border:1px solid var(--line);
+  border-radius:6px;padding:12px 14px}
+.note b{color:var(--ink);font-weight:600}
+.foot{font-size:11px;color:var(--faint);line-height:1.9;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.foot b{color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px;display:inline-block;font-style:normal}
+
+@media (max-width:1180px){
+  .stats{grid-template-columns:repeat(3,1fr)}
+  .mods{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .lb{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .main{padding:16px}
+  .tabs-in{padding:0 16px}
+  .tb-in{padding:0 16px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .tb-kpi{display:none}
+  .drawer{width:100%}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-in">
+    <div>
+      <div class="eyebrow">Gene+ · Market Intelligence</div>
+      <h1>AI + 生命科学 · 中国大陆公司工作台 <span>2026</span></h1>
+      <div class="tb-sub" id="subtitle"></div>
+    </div>
+    <div class="tb-kpi" id="tbKpi"></div>
+  </div>
+</header>
+
+<nav class="tabs"><div class="tabs-in" id="tabs"></div></nav>
+<main class="main" id="view"></main>
+
+<div class="mask" id="mask" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div id="dwContent" style="display:contents"></div>
+</aside>
+
+<script>
+const DATA = {"meta":{"total":126,"rows":136,"mods":7,"cities":19,"withAmt":42,"withBD":9,"finEvents":74,"finTotal":248.5,"bdEvents":8,"date":"2026-12-07","merges":[["无界进化 INFevo","无界进化"],["分子之心 MoleculeMind","分子之心"],["百奥几何 BioGeometry","百奥几何"],["天鹜科技 Matwings","天鹜科技"],["望石智慧 StoneWise","望石智慧"],["深度智耀 DIP","深度智耀"],["德睿智药 MindRank","德睿智药"],["MetaNovas 元炘执药","元炘执药"],["深势科技 DP Technology","深势科技"],["晶泰科技 XtalPi","晶泰科技"]]},"mods":[{"code":"01","short":"虚拟细胞与多组学","full":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","n":15,"desc":"以细胞与多组学为对象的模型与数据引擎：单细胞、蛋白组、跨物种转化预测。","amt":19.1,"bd":0,"orgs":["百图生科 BioMap","元示科技 Primordia","自然常数","华源智因 GeneSight","无界进化 INFevo","深度细胞","科理新序","西湖欧米","百曜科技","璨辰科技","百奥智汇","焕一","珞米医疗","北斗生命科学","未知君"]},{"code":"02","short":"蛋白与大分子","full":"AI 蛋白与大分子设计","color":"#3B7A67","n":20,"desc":"抗体、多肽、酶与蛋白结构设计；含 ADC、双抗、多肽偶联等大分子方向。","amt":132.7,"bd":2,"orgs":["华深智药 Helixon / Earendil","Anew Labs（新生实验室）","元思生肽","分子之心 MoleculeMind","寻明生科 Aureka","百奥几何 BioGeometry","天鹜科技 Matwings","途深智合 Toursyn","耐维思生物","粒影生物","砺博生物","Click.mAb 科迈生物","星亢原","佩德","智峪生科","智药元创","腾砥","域新说","信华生物","科镁联"]},{"code":"03","short":"小分子与化学药","full":"AI 小分子与化学药发现","color":"#9A6136","n":48,"desc":"分子生成、筛选、成药性预测、变构与降解剂；含 AI 驱动的临床阶段 Biotech。","amt":68.2,"bd":2,"orgs":["剂泰科技 METiS","英矽智能 Insilico","望石智慧 StoneWise","深度智耀 DIP","时安生物","药物牧场 DrugFarm","德睿智药 MindRank","高维医药","炎明生物 PyroTech","艾斐智药 AIDrug","科辉智药 Artivila","迈博智星","宇道生物 NUTSHELL","珞方生物","达加医药","云合智药","沃时数字科技","MetaNovas 元炘执药","安酷生物","溪砾科技 Revir","百递博远","无尽方舟","源创智药","英灵殿科技","费米子","哲源科技","红云制药","智化科技","药苑","冰洲石","燧坤智能","阿尔法","科因","水木","湃隆","英飞智药","阿尔脉","亿药科技","宇耀","齐鲁锐格","寻鲸生科","中以海德","索智","星药科技","康迈迪森","智睿医药","礼济","肽为"]},{"code":"04","short":"类器官与细胞治疗","full":"AI 类器官与细胞治疗","color":"#6B5B95","n":11,"desc":"类器官 / 器官芯片 + AI，以及 AI 辅助 iPSC、CAR-T 等细胞治疗开发。","amt":11.6,"bd":0,"orgs":["希格生科 Signet","睿健医药","耀速科技 Xellar","艾凯生物","锋寻生物 DeliNova","动力耀速","云谷智药","分子智力","劲风生物","北京知因生物医疗技术","莱芒"]},{"code":"05","short":"科研基础设施","full":"AI 科研基础设施与自动化","color":"#3F6AA8","n":4,"desc":"算力、分子模拟底座、自动化实验室与机器人平台。","amt":16.9,"bd":1,"orgs":["深势科技 DP Technology","立妙达","晶泰科技 XtalPi","青云瑞晶"]},{"code":"06","short":"药企自建 AI","full":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","n":15,"desc":"自建 AI 平台或模型、但 2026 年无一级融资的药企（含 18A Biotech）。","amt":0,"bd":4,"orgs":["和铂医药 Harbour BioMed","恒瑞医药","石药集团","中国生物制药 / 正大天晴","百济神州","信达生物","康方生物","翰森制药","荣昌生物","映恩生物","诺诚健华","三生制药","科伦药业 / 科伦博泰","复宏汉霖 Henlius","昂心生物"]},{"code":"07","short":"CRO / CDMO","full":"CRO / CDMO 的 AI 工具链","color":"#4C7284","n":13,"desc":"CXO 的 AI 工具链：大分子 2 家、小分子 8 家、跨类型 2 家。","amt":0,"bd":0,"orgs":["康龙化成","昭衍新药","药明康德","凯莱英","美迪西","皓元医药","药石科技","成都先导","泓博医药","诺康达","泰格医药","海心智惠","新视焰"]}],"cityStat":[["北京",36],["上海",29],["杭州",12],["深圳",11],["苏州",11],["广州",4],["成都",4],["南京",4],["无锡",2],["连云港",2],["泰州",1],["武汉",1],["嘉兴",1],["青岛",1],["石家庄",1],["中山",1],["烟台",1],["沈阳",1],["天津",1]],"stageStat":[["早期",39],["A 轮",31],["无一级融资",27],["B 轮",8],["战略 / 并购",8],["未披露",6],["C 轮及以后",5],["IPO / 上市",2]],"monthStat":[["2026-01",2],["2026-02",2],["2026-03",11],["2026-04",6],["2026-05",3],["2026-06",11],["2026-07",5],["2026-08",5],["2026-09",4],["2026-10",7],["2026-11",7]],"companies":[{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"百图生科 BioMap","city":"北京","listing":"","founded":"2020","year":"2020","team":"李彦宏、刘维","track":"AI 虚拟细胞与多组学（AIVC）","tech":"xTrimo 生物计算大模型（2680 亿参数）；服务 800+ 机构","progress":"2026-03 以保密方式向港交所递表，拟募资数亿美元；2026 年 B 轮超亿美元（报道）","fin":"2026  B 轮  超 1 亿美元（报道口径）\n2020–2025  累计超 2 亿美元","bd":"","inv":"GGV 纪源资本、百度、君联资本；本轮投资方未完整披露","pos":"生物计算平台，对外服务药企，对多组学数据有持续需求","risk":"B 轮仅见媒体口径；递表状态未确认（港交所披露易未见）","basis":"","block":"","phd":false,"stage":"B 轮","finEvents":[{"date":"2026","round":"B 轮","amount":"超 1 亿美元（报道口径）","note":""},{"date":"2020–2025","round":"累计超 2 亿美元","amount":"","note":""}],"bdEvents":[],"amt":7.1,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"元示科技 Primordia","city":"上海","listing":"","founded":"2026-04","year":"2026","team":"吴佳奇（北大）、董明泽（耶鲁）","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AIVC 通用细胞大模型；生物学原始数据引擎 + 自动化扰动产线","progress":"模型迭代期，暂无公开管线；成立不到 8 个月连融三轮","fin":"2026-11-19  Pre-A  近 3 亿元\n2026-10  天使+  近 1 亿元\n2026-06  天使轮  数千万元","bd":"","inv":"君联领投；华夏瓴投、招商局中国基金、京东关联基金、鼎晖 VGC、CMC 跟投；老股东 Monolith、创新工场、道彤、燕缘加注；光源资本 FA","pos":"通用细胞模型依赖人源扰动与单细胞数据规模化生产，是本表 A 类中资金最充裕的一家","risk":"成立 7 个月，数据资产规模、收入与算力成本均未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-11-19","round":"Pre-A","amount":"近 3 亿元","note":""},{"date":"2026-10","round":"天使+","amount":"近 1 亿元","note":""},{"date":"2026-06","round":"天使轮","amount":"数千万元","note":""}],"bdEvents":[],"amt":4.5,"finCnt":3,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"自然常数","city":"无锡","listing":"","founded":"2025-05","year":"2025","team":"黄小鲁；Johan Auwerx（EPFL，科学顾问）","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AI 跨物种真实世界模型；人-鼠同源基因映射；临床转化预测","progress":"原型系统可推演 6 类人体生理指标，解释约 80% 真实生理差异；遇未知机制安全门控 100% 触发；获 EPFL HDP 小鼠组织库全球独家开发授权","fin":"2026-06  天使轮  超 2 亿元（华兰股份全资子公司灵擎数智增资 2.05 亿元，持股 34.17%）","bd":"","inv":"灵擎数智（华兰股份 301093）领投；和特能源、浙江栗桃跟投","pos":"跨物种转化预测需要人源队列与多组学验证数据，与检测服务存在合作面","risk":"收入与客户未披露；80% 解释度为公司自述","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-06","round":"天使轮","amount":"超 2 亿元（华兰股份全资子公司灵擎数智增资 2.05 亿元，持股 34.17%）","note":""}],"bdEvents":[],"amt":2.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"华源智因 GeneSight","city":"北京","listing":"","founded":"2025-08","year":"2025","team":"杜润诗","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AIVC 虚拟细胞；UniOme 单细胞多模态测序；仿临床平台","progress":"27 例超一线三甲患者队列完成药效分层预测；与临床二期 FIC 小分子项目对接并签下商业化订单；联合十余家三甲与大橡科技（类器官芯片）","fin":"2026-11-26  天使轮  超 1 亿元\n2026-07  种子轮  数千万元","bd":"","inv":"华盖领投；华方、华映、梅花（含中珠医疗）、同新、讯飞创投、启赋跟投；向阳资本 FA","pos":"单细胞多模态数据 + 患者药效分层，是本表中最贴近 NGS/单细胞供方的买方","risk":"27 例样本偏小；合作药企未具名；成立仅 15 个月","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-11-26","round":"天使轮","amount":"超 1 亿元","note":""},{"date":"2026-07","round":"种子轮","amount":"数千万元","note":""}],"bdEvents":[],"amt":1.5,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"无界进化 INFevo","city":"北京","listing":"","founded":"2026（晶泰孵化）","year":"2026","team":"赖力鹏（晶泰联合创始人）","track":"AI 虚拟细胞与多组学（AIVC）","tech":"虚拟细胞基座模型 OCOO（OCOO-T 面向转录组扰动）；Karl Workbench；递归科学发现 RSD","progress":"OCOO-T 在 Tahoe100M、Replogle、PBMC 三项单细胞扰动基准同条件评测领先；配套高通量自动化干湿闭环","fin":"2026-11-16  Pre-A  超 1 亿元\n2026-06  天使轮  数千万元\n最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"星连资本、Prosperity7、华盖、华控、德同联合投资；顺为、红杉中国、松禾追加","pos":"虚拟细胞 + 自建扰动数据产线，直接消费单细胞转录组数据","risk":"成立不足一年；自称刷新国内虚拟细胞单笔纪录，口径为“超 1 亿元”","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"2026-11-16","round":"Pre-A","amount":"超 1 亿元","note":""},{"date":"2026-06","round":"天使轮","amount":"数千万元","note":""},{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":1.5,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"深度细胞","city":"北京","listing":"","founded":"2025","year":"2025","team":"徐世浩、陈新栋（清华团队）","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AI + 物理 虚拟细胞世界模型；生成式分子设计；机器人自动化“黑灯实验室”","progress":"2026-08 完成种子轮，徐世浩登央视创业访谈；参保人数为零（2025 年报）","fin":"2026-08-10  种子轮  近 1 亿元","bd":"","inv":"中科创星、顺禧基金、千骥资本联合领投；鼎峰科创、水木创投、清科控股跟投","pos":"“AI+物理”多尺度建模 + 自建黑灯实验室，属数据生产型买方","risk":"团队与管线细节披露极少；参保为零，实体规模待核","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-08-10","round":"种子轮","amount":"近 1 亿元","note":""}],"bdEvents":[],"amt":1.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"科理新序","city":"北京","listing":"","founded":"2026-08","year":"2026","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"多模态科学数据基座模型","progress":"成立一个月即完成首轮融资（2026-09）","fin":"2026-09  天使轮  近 5000 万元","bd":"","inv":"未披露","pos":"定位科学数据基座，属数据密集型基础设施","risk":"团队、技术路线、投资方均未公开，仅见融资事件记录","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-09","round":"天使轮","amount":"近 5000 万元","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"西湖欧米","city":"杭州","listing":"","founded":"","year":"","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"蛋白质组学 + AI 虚拟细胞","progress":"Q3 完成 A 轮，方向为蛋白组学数据驱动的细胞响应预测","fin":"2026-Q3  A 轮  数千万","bd":"","inv":"未披露","pos":"蛋白组学 + 虚拟细胞，与多组学检测供方天然相邻","risk":"轮次金额仅见行业盘点，公司主体与团队未核实","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-Q3","round":"A 轮","amount":"数千万","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"百曜科技","city":"北京","listing":"","founded":"","year":"","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AIVC 虚拟细胞模型与产业化","progress":"2026-06 完成新一轮，用于新一代虚拟细胞算法模型与数据收集","fin":"2026-06-05  新一轮  数千万元\n（历史：百度风投、顺禧基金等）","bd":"","inv":"本轮未披露；历史股东含百度风投、顺禧基金","pos":"虚拟细胞算法 + 数据收集，属单细胞数据买方","risk":"团队、模型指标、客户均未公开","basis":"","block":"","phd":false,"stage":"未披露","finEvents":[{"date":"2026-06-05","round":"新一轮","amount":"数千万元","note":""},{"date":"","round":"（历史：百度风投、顺禧基金等）","amount":"","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"璨辰科技","city":"—","listing":"","founded":"","year":"","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AI 虚拟器官仿真平台","progress":"Q3 完成天使++轮","fin":"2026-Q3  天使++  未披露","bd":"","inv":"未披露","pos":"器官级仿真需类器官/器官芯片与组学数据支撑","risk":"公司主体、团队、金额均未核实，仅见于 Q3 融资盘点","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-Q3","round":"天使++","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"百奥智汇","city":"北京","listing":"","founded":"2018-12","year":"2018","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"单细胞基因组研发商","progress":"百奥智汇是一家单细胞基因组研发商，旨在创建和应用人类疾病的精准图谱。通过与来自医学研究机构，医院以及制药公司合作，致力于挖掘单细胞基因组学和生物信息学在人类疾病诊断和治疗上的应用。通过大规模系统化的疾病单细胞图谱，开展大数据智能挖掘，助力广泛的合作伙伴发现新的治疗靶标、制定新型治疗策略。","fin":"最新轮次：A+轮（药渡口径，未标年份）","bd":"","inv":"","pos":"单细胞基因组研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"焕一","city":"上海","listing":"","founded":"2019-01","year":"2019","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"AI+免疫精准诊疗技术研发","progress":"焕一生物（AliveX Biotech）一直致力于用AI+多组学解码人体免疫，从底层理解生物学本质，高效赋能新型生物标志物和靶点研发，解决复杂医学问题。AliveX平台解决方案，通过创新高效端到端的技术平台，加快生物标志物与靶点的发现速度，并提高治疗靶点筛选的精准度，显著提升研发效率与成功率，引领下一代生命科学研发新范","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI+免疫精准诊疗技术研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"珞米医疗","city":"杭州","listing":"","founded":"2021-04","year":"2021","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"人工智能及蛋白质组学大数据驱动服务商","progress":"Nanomics致力于自主研发AI蛋白质组学行业的高通量自动化技术平台，结合实验和计算，融合纳米工程、微流控、自动化、质谱、人工智能，赋能生物标记物发现、蛋白质-蛋白质相互作用、药物发现、纳米递送载体优化、液体活检等应用场景。","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"人工智能及蛋白质组学大数据驱动服务商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"北斗生命科学","city":"广州","listing":"","founded":"2018-08","year":"2018","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"肿瘤高通量基因测序深度解读与AI医疗大数据","progress":"北斗生命科学隶属于北斗生命科学集团，业务涵盖肿瘤高通量基因测序深度解读与AI医疗大数据两大前沿方向。公司主要业务包括：临床级高通量基因检测、解读与治疗方案辅助设计；遗传性肿瘤筛查、解读及干预方案设计；全球首创中文医学数据库及AI智能诊疗系统等。为医生设计更合理的个性化治疗（靶向治疗，免疫治疗，以及化疗三相结合）方案提供","fin":"最新轮次：战略融资（药渡口径，未标年份）","bd":"","inv":"","pos":"肿瘤高通量基因测序深度解读与AI医疗大数据","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"战略融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"01","mod":"虚拟细胞与多组学","modFull":"AI 虚拟细胞与多组学（AIVC）","color":"#2F6D8E","name":"未知君","city":"深圳","listing":"","founded":"2017-11","year":"2017","team":"","track":"AI 虚拟细胞与多组学（AIVC）","tech":"肠道微生态治疗AI药物研发商","progress":"未知君是中国第一家专注于肠道微生态的AI制药公司，致力于以肠道微生态为基础，以AI技术为依托，精准化、个性化地管理13亿人的肠道健康。不同于传统的“细胞–动物模型–人体”的医药研发路径，未知君利用一种创新的科研模式，和独特的药物研发平台，将“人工智能+生物信息分析技术”，与肠道微生态技术相结合，极大地提升了新药的研发效","fin":"最新轮次：B轮（药渡口径，未标年份）","bd":"","inv":"","pos":"肠道微生态治疗AI药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"B 轮","finEvents":[{"date":"","round":"B轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"华深智药 Helixon / Earendil","city":"北京","listing":"","founded":"2021","year":"2021","team":"彭健（清华）","track":"AI 蛋白与大分子设计","tech":"AI 大分子设计（抗体/双抗）；HeliXon 平台","progress":"TL1A 单抗进入 II 期；与赛诺菲从单笔授权升级为平台级合作；管线数有 19 / 40+ 两套口径","fin":"2026-03-23  B 轮  7.87 亿美元\n2022-06  A 轮  近 5 亿元\n2021  天使  数千万美元","bd":"2026-01  赛诺菲  25.6 亿美元（首付及近期最高 1.6 亿美元）\n2025-04  赛诺菲  18.45 亿美元（首付 1.25 亿美元）","inv":"Dimension、DST、高瓴主导；赛诺菲、Biotech Development Fund（高瓴与辉瑞）参投；五源、高榕早期进入","pos":"管线进临床后需要患者分层与入组检测；且自建湿实验，存在检测外采","risk":"仅 1 项公开发明专利（媒体口径）；管线数量口径不一；融资主体为海外 Earendil Labs","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-03-23","round":"B 轮","amount":"7.87 亿美元","note":""},{"date":"2022-06","round":"A 轮","amount":"近 5 亿元","note":""},{"date":"2021","round":"天使","amount":"数千万美元","note":""}],"bdEvents":[{"date":"2026-01","text":"赛诺菲  25.6 亿美元（首付及近期最高 1.6 亿美元）"},{"date":"2025-04","text":"赛诺菲  18.45 亿美元（首付 1.25 亿美元）"}],"amt":61.38,"finCnt":3,"bdCnt":2,"hasBD":true},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"Anew Labs（新生实验室）","city":"北京","listing":"","founded":"2026-06 分拆","year":"2026","team":"刘凯（前 IDG、火山石）","track":"AI 蛋白与大分子设计","tech":"AnewFold / PXDesign；全原子分子生成基座 AnewOmni（小分子/多肽/纳米抗体）；AnewMind 决策模型","progress":"IL-17 小分子推进 IND 准备；IL-4R 等在研；字节持股 56%，投后估值 15 亿美元","fin":"2026-09  首轮  2.9 亿美元","bd":"","inv":"红杉中国、IDG、高瓴创投领投；五源联合领投；中国生物制药、上海未来产业基金战略投资","pos":"有自研管线与湿实验需求；AI 原生团队对数据质量敏感","risk":"首轮即独角兽，估值与管线进度需持续跟踪；团队约 50 人","basis":"","block":"","phd":false,"stage":"未披露","finEvents":[{"date":"2026-09","round":"首轮","amount":"2.9 亿美元","note":""}],"bdEvents":[],"amt":20.59,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"元思生肽","city":"北京","listing":"","founded":"","year":"","team":"","track":"AI 蛋白与大分子设计","tech":"AI 合成肽 / 大环肽平台","progress":"2026-03-31 完成 B 轮；阿斯利康为其股东并签有平台授权","fin":"2026-03-31  B 轮  1.5 亿美元","bd":"—  阿斯利康  未披露（大环肽平台授权）","inv":"未披露；阿斯利康为股东","pos":"多肽管线推进需要合成与活性验证数据","risk":"除金额外几乎无公开信息，投资方与管线均缺失","basis":"","block":"","phd":false,"stage":"B 轮","finEvents":[{"date":"2026-03-31","round":"B 轮","amount":"1.5 亿美元","note":""}],"bdEvents":[{"date":"","text":"阿斯利康　·　未披露（大环肽平台授权）"}],"amt":10.65,"finCnt":1,"bdCnt":1,"hasBD":true},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"分子之心 MoleculeMind","city":"北京","listing":"","founded":"2022","year":"2022","team":"许锦波（RaptorX-Contact 发明者）","track":"AI 蛋白与大分子设计","tech":"NewOrigin（达尔文）蛋白基础大模型；MoleculeOS；MMFold / MMDesign","progress":"12 个真实临床靶点 >90% 命中；仅需湿实验验证 14–50 个候选；管线至 PCC；已实现商业化回款","fin":"2026-06-17  A 轮系列  累计超 1 亿美元\n最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"蓝桥资本、复星创富、浦东创投等联合出资；凯赛生物、芯航、BV 加注","pos":"低通量高命中模式，对候选分子表达/亲和力数据质量要求极高","risk":"命中率为公司自述；A 轮系列含多笔，单笔金额未拆分","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"2026-06-17","round":"A 轮系列","amount":"累计超 1 亿美元","note":""},{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":7.1,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"寻明生科 Aureka","city":"苏州","listing":"","founded":"2023","year":"2023","team":"赵伟安","track":"AI 蛋白与大分子设计","tech":"单细胞功能筛选；单实验表征百万–千万级分子；新一代生物基座模型","progress":"B 轮资金用于生物基座模型研发与规模化训练（分子从头设计、结构建模、功能预测）","fin":"2026-08  B 系列  1 亿美元\n2026-04-28  A+  3500 万美元","bd":"","inv":"B 轮由 Granite Asia 领投（其余未完整披露）","pos":"单细胞功能筛选平台，直接消费单细胞与多组学数据","risk":"B 轮跟投方名单缺失；与“寻明生物（苏州）”为同一主体，需在客户池中合并","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-08","round":"B 系列","amount":"1 亿美元","note":""},{"date":"2026-04-28","round":"A+","amount":"3500 万美元","note":""}],"bdEvents":[],"amt":9.58,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"百奥几何 BioGeometry","city":"北京","listing":"","founded":"2021","year":"2021","team":"唐建（Mila）；Yoshua Bengio 任首席科学顾问","track":"AI 蛋白与大分子设计","tech":"GeoFlow（分子水平）+ GeoCell（细胞水平）微观世界模型；高通量自动化实验室","progress":"超 5 条合成生物管线完成中试；A 轮系列累计超 1 亿美元；抗体/疫苗/酶多模态","fin":"2026-10-28  A+  1 亿美元（A 轮系列累计）\n2026-06  A 轮  数亿元\n2024-06  Pre-A  未披露\n2022-09  天使  千万级美元\n最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"A+：国寿资本领投；国开科创、瑞力、国方、上海生物医药基金、达晨加注；指数资本 FA。A：上海生物医药转化基金、国科投资、达晨","pos":"GeoCell 走向细胞水平建模，需要细胞水平多组学与湿实验数据","risk":"A 轮系列“超 1 亿美元”为累计口径，不是单笔","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"2026-10-28","round":"A+","amount":"1 亿美元（A 轮系列累计）","note":""},{"date":"2026-06","round":"A 轮","amount":"数亿元","note":""},{"date":"2024-06","round":"Pre-A","amount":"未披露","note":""},{"date":"2022-09","round":"天使","amount":"千万级美元","note":""},{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":10.4,"finCnt":3,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"天鹜科技 Matwings","city":"上海","listing":"","founded":"2021","year":"2021","team":"刘灏（上海交大博士）","track":"AI 蛋白与大分子设计","tech":"MatwingVenus 晓鹜大模型；Venus-Pod 数据集（约 ESM 的 7 倍）；蛋白干湿闭环","progress":"自免/肿瘤单域抗体、长效重组蛋白多条至临床前 PCC；诊断抗体已商业化供货；服务金赛等","fin":"2026-07-13  A++ 轮  数亿元\n2026-03-16  A+ 轮  超 2 亿元\n2026-02-06  A++  未披露\n最新轮次：A+轮（药渡口径，未标年份）","bd":"","inv":"A++：上海国投先导、国投创新联合领投；启明、金沙江加注。A+：中石油昆仑资本、涌铧、上海未来产业基金领投","pos":"蛋白设计 + 自动化湿实验闭环，阳性率 0.1%→30%，是典型的数据生产型买方","risk":"A++ 具体金额未披露；推测估值约 3.6 亿美元（医药魔方口径）","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"2026-07-13","round":"A++ 轮","amount":"数亿元","note":""},{"date":"2026-03-16","round":"A+ 轮","amount":"超 2 亿元","note":""},{"date":"2026-02-06","round":"A++","amount":"未披露","note":""},{"date":"","round":"A+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":5.0,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"途深智合 Toursyn","city":"无锡","listing":"","founded":"2023","year":"2023","team":"","track":"AI 蛋白与大分子设计","tech":"ToursynClaw 一站式 AI 药物设计智能体；蛋白生成与优化；GPCR、无序区、抗体、环肽","progress":"多条自研管线进入 IND-enabling；与头部药企及 MNC 推进 License-out","fin":"2026-11-09  Pre-A+ / Pre-A  合计数亿元","bd":"","inv":"上海科创集团领投；浦东创投、舟山途毅、上海产业知识产权基金、金鼎、镁伽科技、清科控股","pos":"干湿闭环产线 + 管线推进，需要亲和力/结构验证数据","risk":"两轮合计“数亿元”，单轮金额未拆","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-11-09","round":"Pre-A+ / Pre-A","amount":"合计数亿元","note":""}],"bdEvents":[],"amt":3.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"耐维思生物","city":"上海","listing":"","founded":"2024","year":"2024","team":"","track":"AI 蛋白与大分子设计","tech":"AI 驱动的 ADC 闭环研发体系；两款 First-in-Class ADC 候选物","progress":"2026-08 完成 A 轮，推进两款 FIC ADC 的临床前研究与 IND 筹备","fin":"2026-08  A 轮  数亿元","bd":"","inv":"君联资本、康君资本联合领投；元生创投及其他产业方跟投","pos":"AI 用于 ADC 的分子设计—筛选—验证闭环，属大分子方向","risk":"成立仅 2 年；管线均在临床前，靶点未公开","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-08","round":"A 轮","amount":"数亿元","note":""}],"bdEvents":[],"amt":3.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"粒影生物","city":"深圳","listing":"","founded":"2021","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"AI4S 私有实验数据库建设；蛋白设计","progress":"明确以“为 AI 训练建私有实验数据库”为资金用途，是本表中数据资产属性最直接的一家","fin":"2026-11-27  A+ 轮  超 1 亿元","bd":"","inv":"皓禾资本领投；光明科学城产发集团、南京大健康基金","pos":"自建 AI 训练用实验数据库，等于直接采购数据生产与检测能力","risk":"团队与管线未核实；A+ 金额为“超 1 亿元”区间","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-11-27","round":"A+ 轮","amount":"超 1 亿元","note":""}],"bdEvents":[],"amt":1.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"砺博生物","city":"上海","listing":"","founded":"2021","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"AI 赋能靶向 RNA 小分子；靶标发现平台","progress":"管线处早期","fin":"2026-10-31  A 轮  近 1 亿元","bd":"","inv":"正心谷、创新工场、中金资本私募、元生创投","pos":"RNA 小分子方向，与检测业务交集小","risk":"团队与管线阶段未核实","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-10-31","round":"A 轮","amount":"近 1 亿元","note":""}],"bdEvents":[],"amt":1.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"Click.mAb 科迈生物","city":"苏州","listing":"","founded":"","year":"","team":"","track":"AI 蛋白与大分子设计","tech":"AI 抗体设计与改造平台","progress":"种子+轮","fin":"2026-03-02  种子+轮  未披露","bd":"","inv":"未披露","pos":"早期抗体设计平台","risk":"金额与团队未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-03-02","round":"种子+轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"星亢原","city":"北京","listing":"","founded":"2018-08","year":"2018","team":"","track":"AI 蛋白与大分子设计","tech":"基于肿瘤新抗原的癌症免疫治疗服务商","progress":"星亢原（neoX Biotech）是下一代计算设计驱动的药企。星亢原于2018年由美国麻省理工学院（MIT）和加州理工学院（Caltech）校友共同创立，是中国第一家将人工智能（AI）、生物物理以及高通量实验有机结合，进行生物大分子和多特异性分子（如PROTAC）等前沿药物研发的科技公司。针对治疗药物的早期发现，通过深","fin":"最新轮次：A+轮（药渡口径，未标年份）","bd":"","inv":"","pos":"基于肿瘤新抗原的癌症免疫治疗服务商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"佩德","city":"成都","listing":"","founded":"2021-05","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"多肽药物研发商","progress":"佩德生物是一家多肽药物研发商，基于动物毒液多肽定向挖掘体系，通过“高通量+云计算”筛选平台、AI技术，筛选和开发多肽药物。","fin":"最新轮次：股权融资（药渡口径，未标年份）","bd":"","inv":"","pos":"多肽药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"股权融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"智峪生科","city":"上海","listing":"","founded":"2021-04","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"蛋白结构预测与设计及相关应用服务平台 | 合成生物","progress":"智峪生科是一家蛋白结构设计商，借助蛋白理论、数据、AI、实验，致力于将高精度蛋白结构预测/设计应用于靶点发现、药物设计、酶工程、生物合成催化等应用领域。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"蛋白结构预测与设计及相关应用服务平台 | 合成生物","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"智药元创","city":"上海","listing":"","founded":"2023-11","year":"2023","team":"","track":"AI 蛋白与大分子设计","tech":"生成式AI筛选多肽药物","progress":"智药元创医学技术（上海）有限公司成立于2023年11月27日，位于上海市闵行区沪闵路1441号48幢3层307，法定代表人王靓靓，注册资本为380.7301万人民币，统一社会信用代为91310112MAD68BRM1L，目前的经营状态为存续。该公司属于科技推广和应用服务业，目前该公司的经营范围包括一般项目：技术服务、技","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"生成式AI筛选多肽药物","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"腾砥","city":"杭州","listing":"","founded":"2021-09","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"AI辅助设计蛋白新药研发商","progress":"腾砥生物是一家AI辅助设计蛋白新药公司，致力于用人工智能辅助开发新型蛋白药物，解决临床上未被满足的需求，其核心技术平台结合了算法和高通量湿法技术，用于设计筛选符合理化、功能和药理要求的蛋白，靶向小分子不可成药靶点。","fin":"最新轮次：种子轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI辅助设计蛋白新药研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"种子轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"域新说","city":"北京","listing":"","founded":"2022-04","year":"2022","team":"","track":"AI 蛋白与大分子设计","tech":"AI蛋白设计服务提供商","progress":"域新说生物成立于2022年，是一家专注于全新蛋白设计的公司，简单概括其技术和应用，即利用AI进行生物元件的设计，并利用生物元件构建基因电路的开发，通过设计基因电路使得菌株及催化酶可以进行自然进化，最终生成全新功能性蛋白。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI蛋白设计服务提供商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"信华生物","city":"广州","listing":"","founded":"2019-07","year":"2019","team":"","track":"AI 蛋白与大分子设计","tech":"AI驱动大分子药物研发商","progress":"信华生物是一家总部位于充满活力的广州，目标是打破受癌症打击的人和家庭的痛苦，致力于利用“深度学习、计算模拟、数理统计等算法思想主导药物开发”的生物制药公司，我们运用信息和计算的摩尔定律来挑战疾病的快速进化和逃逸，包括癌症和其他免疫相关疾病。 基于团队在生物制药研发领域二十多年的技术和专业知识的沉淀，我们于2019年7月","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI驱动大分子药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"02","mod":"蛋白与大分子","modFull":"AI 蛋白与大分子设计","color":"#3B7A67","name":"科镁联","city":"上海","listing":"","founded":"2021-05","year":"2021","team":"","track":"AI 蛋白与大分子设计","tech":"新型寡核苷酸药物研发商","progress":"科镁联由致力于在全球范围内创建并孵化生物医药企业的 EVX Ventures 孵化而来。EVX瞄准颠覆性平台技术与新型治疗方式，已相继在中国、美国、新加坡成功孵化出多家企业。在发展目标方面，科镁联依靠其来自美国麻省理工、英国帝国理工、以及新加坡科研局的强大顾问团，利用前沿技术，针对新的药物靶点开展研发，对标国外生物技术","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"新型寡核苷酸药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"剂泰科技 METiS","city":"北京","listing":"","founded":"2020","year":"2020","team":"赖才达（MIT）、王文首、陈红敏（美国工程院院士）","track":"AI 小分子与化学药发现","tech":"NanoForge AI 纳米递送大模型；AiLNP / AiTEM / AiRNA / AiProtein；千万级脂质库","progress":"MTS-004 渐冻症口服制剂完成 III 期；2026-05-13 港股 18C 上市，募资 21 亿港元，超额认购 6900 倍；服务 30 余家药企","fin":"2026-05  港股 IPO  21 亿港元（基石 1.48 亿美元）","bd":"2026-06  Boulevard Bio（Deerfield）  16 亿美元（首付 2000 万美元，MTS-128 三抗 TCE）","inv":"贝莱德（基石 5000 万美元）领衔；瑞银、韩国未来资产、日本欧力士；国风投创新基金；红杉中国","pos":"III 期管线 + 递送平台服务，临床端需要生物标志物与检测","risk":"16 亿美元为潜在总额；III 期读出时间未定","basis":"","block":"","phd":false,"stage":"IPO / 上市","finEvents":[{"date":"2026-05","round":"港股 IPO","amount":"21 亿港元（基石 1.48 亿美元）","note":""}],"bdEvents":[{"date":"2026-06","text":"Boulevard Bio（Deerfield）  16 亿美元（首付 2000 万美元，MTS-128 三抗 TCE）"}],"amt":19.32,"finCnt":1,"bdCnt":1,"hasBD":true},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"英矽智能 Insilico","city":"上海","listing":"","founded":"2014（2019 落地上海）","year":"2014","team":"Alex Zhavoronkov","track":"AI 小分子与化学药发现","tech":"Pharma.AI：PandaOmics / Chemistry42 / inClinico；LabClaw 智能实验室","progress":"2026H1 收入 1.063 亿美元（+287.2%），净利 3554 万美元，毛利率 90.3%；Rentosertib（IPF）III 期；全球 Top20 药企中 13 家为付费客户","fin":"2025-12  港股 IPO（主板 8.05 条）\n2025  E 轮  1.23 亿美元","bd":"2026-03  礼来  27.5 亿美元（首付 1.15 亿）\n2026-06  SK 生物制药  25 亿美元\n2026-01  施维雅  8.88 亿美元（首付+近期 3200 万）\n2026-07  武田  6 亿美元","inv":"礼来、腾讯为基石投资者；淡马锡、橡树、施罗德、瑞银等 15 家","pos":"管线进 III 期 + 平台对外服务，存在患者分层与检测需求","risk":"BD 金额均为潜在总额，已确定现金仅首付部分；2026 年合约总值口径 73 亿美元（含未披露项）","basis":"","block":"","phd":false,"stage":"C 轮及以后","finEvents":[{"date":"2025-12","round":"港股 IPO（主板 8.05 条）","amount":"","note":""},{"date":"2025","round":"E 轮","amount":"1.23 亿美元","note":""}],"bdEvents":[{"date":"2026-03","text":"礼来  27.5 亿美元（首付 1.15 亿）"},{"date":"2026-06","text":"SK 生物制药  25 亿美元"},{"date":"2026-01","text":"施维雅  8.88 亿美元（首付+近期 3200 万）"},{"date":"2026-07","text":"武田  6 亿美元"}],"amt":8.73,"finCnt":1,"bdCnt":4,"hasBD":true},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"望石智慧 StoneWise","city":"北京","listing":"","founded":"2018","year":"2018","team":"周杰龙（前百度主任架构师）","track":"AI 小分子与化学药发现","tech":"3D 分子生成模型（Lingo3DMol，Nature Machine Intelligence）；MolVado 平台；全链条智能体","progress":"SWA1211（口服 HPK1 抑制剂）在上海开展注册 I 期；合作 100+ 药企与科研机构；与广药集团、华为签国产算力三方协议","fin":"2021-04  B + B+  合计 1 亿美元\n（2026 年 B+ 数亿元仅见二手文章，未获证实）\n最新轮次：B+轮（药渡口径，未标年份）","bd":"","inv":"君联资本（B 领投）；光速中国、大湾区共同家园基金（B+ 领投）；线性资本、高瓴创投、长岭、SIG","pos":"平台型公司 + 自有管线，向药企输出分子设计服务","risk":"2026 年融资未获一手来源证实；2021 年后无披露融资","basis":"","block":"","phd":true,"stage":"B 轮","finEvents":[{"date":"2021-04","round":"B + B+","amount":"合计 1 亿美元","note":""},{"date":"","round":"（2026 年 B+ 数亿元仅见二手文章，未获证实）","amount":"","note":""},{"date":"","round":"B+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":7.1,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"深度智耀 DIP","city":"南京","listing":"","founded":"2017","year":"2017","team":"李星（前辉瑞）","track":"AI 小分子与化学药发现","tech":"AI 驱动的临床前与临床研究平台；文本智能、知识图谱、全球申报","progress":"2025-12 至 2026-03 连做三笔 D 轮系列，累计 1.5 亿美元；正在推进 Pre-IPO 融资；与英矽、晶泰、剂泰并称“AI 制药四小龙”","fin":"2026-03-04  D3  4000 万美元\n2026-02-02  D++  6000 万美元\n2025-12  D+  5000 万美元\n最新轮次：D轮（药渡口径，未标年份）","bd":"","inv":"鼎晖百孚、信宸资本、金镒资本、凯泰资本；红杉中国、新鼎资本加注","pos":"临床研究数字化 + 全球申报，与临床检测、真实世界数据存在接口","risk":"三笔合计 1.5 亿美元（5000+6000+4000），非“近 2 亿美元”；Pre-IPO 未落地","basis":"","block":"","phd":true,"stage":"C 轮及以后","finEvents":[{"date":"2026-03-04","round":"D3","amount":"4000 万美元","note":""},{"date":"2026-02-02","round":"D++","amount":"6000 万美元","note":""},{"date":"2025-12","round":"D+","amount":"5000 万美元","note":""},{"date":"","round":"D轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":10.65,"finCnt":3,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"时安生物","city":"上海","listing":"","founded":"2022","year":"2022","team":"","track":"AI 小分子与化学药发现","tech":"siRNA 双靶平台 STORK-W；肝外靶向递送；AI 辅助序列与化学修饰设计","progress":"2026-08 完成 A 轮系列，叠加对外授权已兑现款项，累计研发资金近 10 亿元","fin":"2026-08  A 轮系列  近 4 亿元","bd":"","inv":"未完整披露（报道称多家新老机构参与）","pos":"寡核苷酸药物，AI 主要用于序列设计与递送优化，AI 属性偏弱","risk":"AI 使用深度未公开；投资方名单待核","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-08","round":"A 轮系列","amount":"近 4 亿元","note":""}],"bdEvents":[],"amt":4.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"药物牧场 DrugFarm","city":"上海","listing":"","founded":"2015","year":"2015","team":"许田（耶鲁讲席教授、前西湖大学副校长）","track":"AI 小分子与化学药发现","tech":"IDInVivo 活体 AI 靶点挖掘；MedChem5 全自动小分子生成优化","progress":"DF-003（ALPK1 抑制剂）推进 III 期，获 FDA 孤儿药与快速通道；DF-006 完成 I 期","fin":"2026-07-13  D 轮（首轮）  5500 万美元","bd":"","inv":"浦东引领区国资领投；全部老股东全额跟投","pos":"III 期管线 + 活体遗传模型，需要动物/人源样本的分子检测","risk":"D 轮为分期首轮，总额未定；管线数据披露有限","basis":"","block":"","phd":false,"stage":"C 轮及以后","finEvents":[{"date":"2026-07-13","round":"D 轮（首轮）","amount":"5500 万美元","note":""}],"bdEvents":[],"amt":3.9,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"德睿智药 MindRank","city":"杭州","listing":"","founded":"2020","year":"2020","team":"牛张明","track":"AI 小分子与化学药发现","tech":"MAP 三层闭环平台；PharmKGPT 生物大模型；多智能体协同研发","progress":"MDR-001 为国内首款进入 III 期的 AI 口服 GLP-1 减重药（IIb 24 周减重 10.3%）；WEE1、分子胶、神经退行多条管线","fin":"2026-07-08  B 轮  5200 万美元\n最新轮次：B轮（药渡口径，未标年份）","bd":"","inv":"多家美元与人民币基金联合投资；凯乘资本独家 FA（名单未公开）","pos":"III 期管线需要患者分层、入组与安全性监测","risk":"B 轮投资方未公开；III 期数据尚未读出","basis":"","block":"","phd":true,"stage":"B 轮","finEvents":[{"date":"2026-07-08","round":"B 轮","amount":"5200 万美元","note":""},{"date":"","round":"B轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":3.69,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"高维医药","city":"杭州","listing":"","founded":"2022","year":"2022","team":"李旭（教授）","track":"AI 小分子与化学药发现","tech":"高维生物学 + AI 药物设计；GROOVY 模型；ACUMEN 邻近诱导；NEXUS 新抗原发现","progress":"GW-01（Notch 通路）中美 IND 获批，I 期多中心入组；多条管线 IND-enabling","fin":"2026-10-15  Pre-A  数亿元","bd":"","inv":"华泰金斯瑞基金、东方嘉富联合领投；国方创投、瑞力、楚昌参投；兴华鼎立、西湖创新、广发信德追加；启峰资本 FA","pos":"新抗原发现平台 + 临床管线，与测序/生信分析有合作面","risk":"GW-01 为 FIC，临床数据尚未公开；年内累计融资“数亿元”","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-10-15","round":"Pre-A","amount":"数亿元","note":""}],"bdEvents":[],"amt":3.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"炎明生物 PyroTech","city":"北京","listing":"","founded":"2020","year":"2020","team":"邵峰（院士）、邓天敬","track":"AI 小分子与化学药发现","tech":"细胞焦亡 AI 靶点发现；Gasdermin / ALPK1 结构解析与虚拟筛选","progress":"十余条 FIC 管线、5 款进临床；PTT-936（ALPK1 激动剂）I 期；PTT-621 获国家颠覆性技术专项；累计融资超 10 亿元","fin":"2026-07-03  Pre-B 轮  数亿元","bd":"","inv":"上海国投先导领投；礼来亚洲、峰瑞资本加注","pos":"焦亡通路管线进临床，需要炎症与免疫相关标志物检测","risk":"AI 为靶点发现工具之一；管线临床数据未公开","basis":"","block":"","phd":false,"stage":"B 轮","finEvents":[{"date":"2026-07-03","round":"Pre-B 轮","amount":"数亿元","note":""}],"bdEvents":[],"amt":3.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"艾斐智药 AIDrug","city":"北京","listing":"","founded":"2025","year":"2025","team":"兰艳艳（清华 AIR）团队","track":"AI 小分子与化学药发现","tech":"DrugCLIP 药物基础模型（登 Science）；PharmAgents 研发智能体引擎；干湿闭环","progress":"FIC 管线进入 Pre-PCC；腾讯入股（报道口径）","fin":"2026-10  Pre-A  未披露\n2026-09  天使轮  亿元级","bd":"","inv":"腾讯（报道口径，未见于公司公告）；其余未披露","pos":"建多模态干湿闭环，需要湿实验与组学数据","risk":"腾讯入股仅有媒体口径，需核实；管线处 Pre-PCC 较早","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-10","round":"Pre-A","amount":"未披露","note":""},{"date":"2026-09","round":"天使轮","amount":"亿元级","note":""}],"bdEvents":[],"amt":1.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"科辉智药 Artivila","city":"苏州","listing":"","founded":"2018 年底","year":"2018","team":"朱振东（前辉瑞首席科学家）、牛德强","track":"AI 小分子与化学药发现","tech":"eLeadAIDD + CADD 一体化平台（靶点验证/分子生成/ADMET/自由能）","progress":"ARD-885 为全球首款 IRAK4/IRAK1 双靶抗炎小分子，中美 IND，筹备 II 期；SARM1、双抗在临床前；累计融资近 4 亿元","fin":"2026-06-25  A 轮  近 1 亿元","bd":"","inv":"松禾资本领投；君熠投资跟投；凯乘资本 FA","pos":"自免管线进 II 期，需要免疫组学与患者分层","risk":"A 轮金额“近 1 亿元”；IPO 计划未落地","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-06-25","round":"A 轮","amount":"近 1 亿元","note":""}],"bdEvents":[],"amt":1.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"迈博智星","city":"北京","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 抗体设计 / 医学研究方向","progress":"天使轮，团队早期","fin":"2026-03-23  天使轮  近亿元","bd":"","inv":"未披露","pos":"早期抗体设计团队，尚未形成管线","risk":"业务描述仅“医学研究商”，需核实具体方向","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-03-23","round":"天使轮","amount":"近亿元","note":""}],"bdEvents":[],"amt":0.8,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"宇道生物 NUTSHELL","city":"上海","listing":"","founded":"2013","year":"2013","team":"","track":"AI 小分子与化学药发现","tech":"AI + 物理 变构药物设计；AlloMatrix 蛋白构象数据库；APSF 力场；AlloStar 平台","progress":"近 20 条管线；NTS071（p53 Y220C）国际多中心 I 期将进 II 期；NRF2 分子胶 2026Q4 中美 I 期","fin":"2026-09-15  C1 轮  数千万美元","bd":"","inv":"信宸资本、德诚资本联合领投；达晨财智、中生锡创鼎祺基金参投；点石资本 FA","pos":"变构管线进临床，需要结构生物学与突变检测数据","risk":"管线数量多但公开数据少；C1 金额未精确披露","basis":"","block":"","phd":false,"stage":"未披露","finEvents":[{"date":"2026-09-15","round":"C1 轮","amount":"数千万美元","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"珞方生物","city":"深圳","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 创新高分子药物","progress":"种子轮","fin":"2026-04-16  种子轮  数千万元","bd":"","inv":"未披露","pos":"高分子药物方向，较早期","risk":"团队与管线未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-04-16","round":"种子轮","amount":"数千万元","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"达加医药","city":"上海","listing":"","founded":"2025","year":"2025","team":"","track":"AI 小分子与化学药发现","tech":"AITCR 技术平台；TCR 蛋白药物，自免与实体瘤方向","progress":"2026-08 完成种子轮，用于 AITCR 平台迭代与管线拓展","fin":"2026-08  种子轮  数千万元","bd":"","inv":"礼博士大健康领投；南山战新投、飞镖创新种子基金联合投资","pos":"AI 辅助 TCR 筛选与亲和力优化，属细胞免疫治疗上游","risk":"极早期，无公开管线与临床数据","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-08","round":"种子轮","amount":"数千万元","note":""}],"bdEvents":[],"amt":0.5,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"云合智药","city":"苏州","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 辅助肝外 siRNA 药物开发","progress":"A++ 轮，管线早期","fin":"2026-03-30  A++ 轮  未披露","bd":"","inv":"未披露","pos":"siRNA 递送方向，与检测交集小","risk":"金额、投资方、团队均未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-03-30","round":"A++ 轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"沃时数字科技","city":"苏州","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"制药工业场景 AI 决策平台；实验室自动化","progress":"2026 年内完成两轮（A、A+）","fin":"2026-03-16  A+  未披露\n2026-01-26  A 轮  未披露","bd":"","inv":"未披露","pos":"工业决策软件，与药物发现数据链不同层","risk":"金额与投资方均未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-03-16","round":"A+","amount":"未披露","note":""},{"date":"2026-01-26","round":"A 轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"MetaNovas 元炘执药","city":"上海","listing":"","founded":"2021-08","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 抗衰老与代谢药物研发","progress":"A+ 轮，管线早期","fin":"2026-03-09  A+ 轮  未披露\n最新轮次：A+轮（药渡口径，未标年份）","bd":"","inv":"未披露","pos":"消费健康/抗衰方向，与肿瘤检测交集小","risk":"金额、管线、团队均未披露","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"2026-03-09","round":"A+ 轮","amount":"未披露","note":""},{"date":"","round":"A+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"安酷生物","city":"苏州","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 驱动创新药研发平台","progress":"A 轮","fin":"2026-04-27  A 轮  未披露","bd":"","inv":"未披露","pos":"平台型早期公司，方向待核","risk":"金额、管线、团队均未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-04-27","round":"A 轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"溪砾科技 Revir","city":"深圳","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 靶向 RNA 药物（小分子）","progress":"A+ 轮；与望石等同列 AI 小分子阵营","fin":"2026-04-21  A+ 轮  未披露","bd":"","inv":"未披露","pos":"RNA 靶向小分子，与检测业务交集小","risk":"金额与投资方未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-04-21","round":"A+ 轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"百递博远","city":"苏州","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 赋能黏膜递送 RNA 药物","progress":"A+ 轮","fin":"2026-04-09  A+ 轮  未披露","bd":"","inv":"未披露","pos":"递送技术方向，与检测交集小","risk":"金额与团队未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-04-09","round":"A+ 轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"无尽方舟","city":"深圳","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"H2P 跨物种迁移学习模型；ML 平台靶向药物研发","progress":"天使轮","fin":"2026-05-18  天使轮  未披露","bd":"","inv":"未披露","pos":"跨物种迁移学习，与自然常数方向相近但更早期","risk":"主体为“爪子制药发展（深圳）”，业务与团队未核实","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-05-18","round":"天使轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"源创智药","city":"上海","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI 分子模拟驱动新药管线","progress":"天使轮","fin":"2026-06-12  天使轮  未披露","bd":"","inv":"未披露","pos":"早期分子模拟团队","risk":"金额、团队未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-06-12","round":"天使轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"英灵殿科技","city":"杭州","listing":"","founded":"","year":"","team":"","track":"AI 小分子与化学药发现","tech":"AI Scientist 科学智能平台","progress":"天使轮；中科创星参投","fin":"2026-06-09  天使轮  未披露","bd":"","inv":"中科创星（参投，其余未披露）","pos":"科研智能体工具，非药物管线主体","risk":"产品形态与客户未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-06-09","round":"天使轮","amount":"未披露","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"费米子","city":"广州","listing":"","founded":"2015-05","year":"2015","team":"","track":"AI 小分子与化学药","tech":"小分子化药AI辅助制药技术平台开发商","progress":"费米子科技专注研发针对小分子化药的AI辅助制药技术平台，通过与CRO公司、原研药企的深度合作，利用AI技术，提高新药早期研发的效率。","fin":"最新轮次：其他（药渡口径，未标年份）","bd":"","inv":"","pos":"小分子化药AI辅助制药技术平台开发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"未披露","finEvents":[{"date":"","round":"其他","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"哲源科技","city":"北京","listing":"","founded":"2015-12","year":"2015","team":"","track":"AI 小分子与化学药","tech":"AI医疗解决方案提供商","progress":"以计算医学技术赋能药物研发的平台型公司。与全球上千家“AI+分子”驱动的制药新势力不同，哲源科技专注于“AI+疾病”驱动药物研发，解决致病机理不清的问题，而这正是药物创新的核心难题。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI医疗解决方案提供商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"红云制药","city":"泰州","listing":"","founded":"2018-06","year":"2018","team":"","track":"AI 小分子与化学药","tech":"肿瘤耐药靶点新药研发","progress":"红云生物在多个聚焦于临床需求的靶点领域积累了丰富的结构数据和算法模型，并建设了多项小分子精准药物研发管线，覆盖了肿瘤、罕见病及其他具有高度未满足临床需求的治疗领域。其中，公司自主研发的全新小分子药物 H002开始进入全球临床研究阶段，并有望成为具有独特临床优势的新一代EGFR抑制剂，用于治疗多种EGFR激活突变介导的非","fin":"最新轮次：B+轮（药渡口径，未标年份）","bd":"","inv":"","pos":"肿瘤耐药靶点新药研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"B 轮","finEvents":[{"date":"","round":"B+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"智化科技","city":"武汉","listing":"","founded":"2018-12","year":"2018","team":"","track":"AI 小分子与化学药","tech":"AI新药化学合成智能化平台","progress":"智化科技是一家AI化学药物研发商，采用基于数据和机器学习的合成路线产生技术，目标是实现化学合成智能化，预计未来将带来分子合成效率的大幅度提升，为各个领域的分子研发创新提供服务。","fin":"最新轮次：B轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI新药化学合成智能化平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"B 轮","finEvents":[{"date":"","round":"B轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"药苑","city":"上海","listing":"","founded":"2015-10","year":"2015","team":"","track":"AI 小分子与化学药","tech":"生物技术创新疗法研发商","progress":"药物牧场是一家致力于从靶点发现到原创新药(first-in-class)开发的生物科技公司，聚焦开拓乙肝、癌症和自身免疫性疾病的创新疗法。药物牧场独有的IDInVivo+平台结合遗传学和人工智能的突破性技术来发现新的治疗方法，可以在免疫完整的活体动物中直接挑选基因靶标。利用IDInVivo+平台，药物牧场已经发现新的先","fin":"最新轮次：D轮（药渡口径，未标年份）","bd":"","inv":"","pos":"生物技术创新疗法研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"C 轮及以后","finEvents":[{"date":"","round":"D轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"冰洲石","city":"上海","listing":"","founded":"2016-01","year":"2016","team":"","track":"AI 小分子与化学药","tech":"AI制药技术研发","progress":"AccutarBio是一个人工智能生物制药的平台，依赖于计算设计和实验验证针对某些特定疾病的治疗，加速开发治疗药物。","fin":"最新轮次：战略融资（药渡口径，未标年份）","bd":"","inv":"","pos":"AI制药技术研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"战略融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"燧坤智能","city":"南京","listing":"","founded":"2018-09","year":"2018","team":"","track":"AI 小分子与化学药","tech":"药物研发平台","progress":"成立于2018年9月，燧坤智能科技有限公司依托南京图灵人工智能研究院，致力于运用人工智能方法系统性整合药物大数据，深度赋能药物研发全过程。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"药物研发平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"阿尔法","city":"深圳","listing":"","founded":"2020-07","year":"2020","team":"","track":"AI 小分子与化学药","tech":"AI创新药物研发商","progress":"专注于AI辅助新药研发领域的生物医药企业，阿尔法分子科技以解决国内新药研发技术手段薄弱的痛点为目标，致力于融合生物计算、人工智能和原创生物技术进行新药研发。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI创新药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"科因","city":"苏州","listing":"","founded":"2020-07","year":"2020","team":"","track":"AI 小分子与化学药","tech":"肿瘤小分子药物研发，AI创新药物研发","progress":"科因生物是一家健康咨询服务商，致力于为用户提供健康咨询服务，帮助用户解决相关医疗问题，此外还提供技术服务、技术开发等。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"肿瘤小分子药物研发，AI创新药物研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"水木","city":"北京","listing":"","founded":"2023-06","year":"2023","team":"","track":"AI 小分子与化学药","tech":"多模态生物医药大模型（BioMedGPT）驱动药物研发","progress":"水木分子是一个生物医药基础大模型研发商，致力于构建生物医药行业基础大模型及新一代对话式生物医药研发助手，公司产品将服务于药物研发各环节，包括早研立项、靶点发现、分子设计优化、临床实验设计、药物重定位等。","fin":"最新轮次：股权融资（药渡口径，未标年份）","bd":"","inv":"","pos":"多模态生物医药大模型（BioMedGPT）驱动药物研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"股权融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"湃隆","city":"上海","listing":"","founded":"2019-03","year":"2019","team":"","track":"AI 小分子与化学药","tech":"人工智能创新药物研发商","progress":"湃隆生物是一家基因人工智能技术的创新药物研发商，致力于以人工智能和新型生物技术为主导的创新药物开发，利用人工智能技术开发在研新药，旨在为难治性疾病提供有效、安全且符合临床实际的药物。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"人工智能创新药物研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"英飞智药","city":"北京","listing":"","founded":"2018-11","year":"2018","team":"","track":"AI 小分子与化学药","tech":"AI药物设计技术研发商","progress":"北京英飞智药科技有限公司(以下简称“英飞智药”)， 2019年6月正式运营，是一家以创新药物为目标，以人工智能为驱动的初创公司。英飞智药在新药研发中充分利用并持续发展先进的AI药物发现技术，打造自主知识产权的AI+新药研发平台——智药大脑TM。智药大脑是集顶级专家人才、一流AI+新药研发平台、前沿药物设计方法一体的药物","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI药物设计技术研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"阿尔脉","city":"苏州","listing":"","founded":"2018-04","year":"2018","team":"","track":"AI 小分子与化学药","tech":"创新药物研发","progress":"苏州阿尔脉生物科技有限公司是以大数据和人工智能驱动的创新药物研发公司；利用AI技术平台以及整合了AI技术的DEL平台(DELAI) 开发特定的计算模型和算法逻辑以期快速找到活性分子来进行靶标验证， 以及后续活性分子到先导化合物的优化。 目标是利用AI及DEL技术来加速药物研发的进程， 为社会带来可及的临床需求药物。","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"创新药物研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"亿药科技","city":"北京","listing":"","founded":"2018-07","year":"2018","team":"","track":"AI 小分子与化学药","tech":"药效预测系统开发商","progress":"亿药是基于人工智能的药物研发商，自主开发具有深度学习能力的算法系统，对研发药物中各种不同的化合物以及化学物质进行分析和预测，致力于为药物研发企业提供临床试验候选药物。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"药效预测系统开发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"宇耀","city":"上海","listing":"","founded":"2020-04","year":"2020","team":"","track":"AI 小分子与化学药","tech":"生物技术研发商","progress":"上海宇耀生物科技有限公司成立于2020年，是一家以人工智能和现代新药技术引领小分子药物发现，聚焦临床重大未被满足疾病，造福人类健康为使命的高新科技企业。宇耀生物拥有雄厚的科研技术实力与资源整合能力，核心研发团队由中美顶尖科学家创建，目前已有博士和硕士员工28名，本轮融资完成后，宇耀生物将持续引进具有国际化视野的高精尖技","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"生物技术研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"齐鲁锐格","city":"上海","listing":"","founded":"2018-07","year":"2018","team":"","track":"AI 小分子与化学药","tech":"创新药物研发平台","progress":"锐格医药创立于2018年7月，致力于研究和开发肿瘤、自身免疫及代谢领域具有自主知识产权的创新药(first-in-class)和最佳同类药(best-in-class)。公司创始人及高级管理团队在靶点和药物分子结构等领域是世界领先企业的杰出科学家。公司现已成功地建立了一个高效率的新药开发体系和多学科融合技术平台，其中包","fin":"最新轮次：战略融资（药渡口径，未标年份）","bd":"","inv":"","pos":"创新药物研发平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"战略融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"寻鲸生科","city":"北京","listing":"","founded":"2023-04","year":"2023","team":"","track":"AI 小分子与化学药","tech":"靶向RNA小分子药物研发","progress":"寻鲸生科以开发靶向RNA的小分子药物为目标，以罕见病与癌症为切入领域，采用自有知识产权的RNA结构探测与人工智能技术，对小分子药物进行设计、筛选、评估，以更高效、更智能的方式缩短研发周期，提高开发效率，推动药物加快上市。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"靶向RNA小分子药物研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"中以海德","city":"深圳","listing":"","founded":"2019-12","year":"2019","team":"","track":"AI 小分子与化学药","tech":"人工智能新药研发孵化一体化平台","progress":"中以海德人工智能药物研发股份有限公司是全球首个人工智能新药研发孵化一体化平台。针对中国乙肝疾病，建立全新的新药研发模式。","fin":"最新轮次：股权融资（药渡口径，未标年份）","bd":"","inv":"","pos":"人工智能新药研发孵化一体化平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"股权融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"索智","city":"嘉兴","listing":"","founded":"2021-01","year":"2021","team":"","track":"AI 小分子与化学药","tech":"AI新药研发商","progress":"索智生物是一家AI新药研发公司，专注于自身免疫系统和神经退行性疾病领域的新药研发，力图去打造一个以AI为基础的新型新药研发范式。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI新药研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"星药科技","city":"北京","listing":"","founded":"2020-04","year":"2020","team":"","track":"AI 小分子与化学药","tech":"AI医药研发平台","progress":"星药致力于使用人工智能驱动药物研发，布局未成药、难成药靶点的药物研发管线，解决未满足临床需求。\n\n星药人工智能药物发现平台Pyxir®使用AI前沿算法，结合计算化学、药物化学和生物学的工具及经验，全方位攻克小分子药物早期研发流程中的疑难问题，快速发现活性高、成药性好且结构新颖的候选分子。星药的智能计算平台M1结合了AI","fin":"最新轮次：战略融资（药渡口径，未标年份）","bd":"","inv":"","pos":"AI医药研发平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"战略融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"康迈迪森","city":"北京","listing":"","founded":"2020-09","year":"2020","team":"","track":"AI 小分子与化学药","tech":"计算化学驱动新药研发商","progress":"康迈迪森是一家专注于计算化学驱动新药研发的平台公司。利用全球领先的基于蛋白三维结构的超大规模虚拟筛选与人工智能等核心技术，为全球药企和科研单位提供小分子创新药物的早期开发服务，快速鉴定先导化合物，满足小分子创新药物研发从0到1的迫切需求。","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"计算化学驱动新药研发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"智睿医药","city":"广州","listing":"","founded":"2018-06","year":"2018","team":"","track":"AI 小分子与化学药","tech":"AI药物研发","progress":"智睿医药是一家基于AI技术的药物研发商，致力于将人工智能技术整合到医疗领域，与临床医生和制药公司合作，为患者提供癌症检测、病理诊断、医学影像诊断等服务。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI药物研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"礼济","city":"南京","listing":"","founded":"2021-07","year":"2021","team":"","track":"AI 小分子与化学药","tech":"中成药AIDD及CDSS双技术平台服务商","progress":"礼济生物医药科技（南京）有限公司成立于2021年07月01日，位于南京经济技术开发区恒泰路汇智科技园A2栋第11层1104室，法定代表人邹正才，注册资本为45万人民币，统一社会信用代为91320192MA26EFD73F，目前的经营状态为存续。该公司属于研究和试验发展，目前该公司的经营范围包括许可项目：药品互联网信息服","fin":"最新轮次：未融资（药渡口径，未标年份）","bd":"","inv":"","pos":"中成药AIDD及CDSS双技术平台服务商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"未披露","finEvents":[{"date":"","round":"未融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"03","mod":"小分子与化学药","modFull":"AI 小分子与化学药发现","color":"#9A6136","name":"肽为","city":"杭州","listing":"","founded":"2024-11","year":"2024","team":"","track":"AI 小分子与化学药","tech":"AI制药研发平台","progress":"杭州肽为生物科技有限公司成立于2024年11月25日，位于浙江省杭州市余杭区仓前街道文一西路1378号1幢F908室，法定代表人吕淼，注册资本为133.106万人民币，统一社会信用代为91330110MAE630E97P，目前的经营状态为存续。该公司属于科技推广和应用服务业，目前该公司的经营范围包括一般项目：技术服务、","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI制药研发平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"希格生科 Signet","city":"深圳","listing":"","founded":"2020-12","year":"2020","team":"张海生（哈佛 Dana-Farber / MIT Broad）","track":"AI 类器官与细胞治疗","tech":"类器官疾病模型 + AI 化合物筛选","progress":"5 条 FIC 管线；SIGX1094 为全球首款“类器官+AI”推进至临床的弥漫性胃癌靶向药（FAK/SRC 双靶），获 FDA 孤儿药与快速通道；SIGX2649 泛 TEAD 已获中美 IND","fin":"2026-11-04  A+ 轮（首关）  数亿元\n2026-01-14  A 轮  8000 万元","bd":"","inv":"A+：国寿股权领投；A 轮投资方未完整披露","pos":"病人来源类器官 + 基因组学特征建模，需要基因组/转录组检测配套","risk":"A+ 为首关，总规模未定；类器官样本量与商业化收入未披露","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-11-04","round":"A+ 轮（首关）","amount":"数亿元","note":""},{"date":"2026-01-14","round":"A 轮","amount":"8000 万元","note":""}],"bdEvents":[],"amt":3.8,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"睿健医药","city":"成都","listing":"","founded":"2017","year":"2017","team":"魏君（罗斯林研究所）","track":"AI 类器官与细胞治疗","tech":"AI + 化学诱导 iPSC；AI 细胞命运调控闭环平台","progress":"NouvNeu001（帕金森）中美 II 期，获 FDA RMAT 与快速通道；NouvNeu004 进临床","fin":"2026-06-01  C1 轮  2.1 亿元","bd":"","inv":"光合创投、杏泽资本联合领投","pos":"细胞治疗管线，需要基因型/表达谱与安全性检测","risk":"AI 为平台环节之一，主体是细胞治疗公司","basis":"","block":"","phd":false,"stage":"未披露","finEvents":[{"date":"2026-06-01","round":"C1 轮","amount":"2.1 亿元","note":""}],"bdEvents":[],"amt":2.1,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"耀速科技 Xellar","city":"北京","listing":"","founded":"2021 年底","year":"2021","team":"谢鑫（上海交大 / 波士顿大学 / 哈佛-MIT）","track":"AI 类器官与细胞治疗","tech":"AI + 器官芯片（3D Bio Intelligence）；三维成像 + 多组学大模型预测 ADMET","progress":"入选 FDA iSTAND 评审通道；服务赛诺菲、辉瑞等 50 余家药企；2026 年内三轮累计近 4 亿元","fin":"2026-11-18  战略投资  数千万人民币\n2026-06-30  A+  近 2 亿元\n2026-04-02  A 轮  超 2 亿元","bd":"","inv":"A 轮：国寿股权领投，晶泰控股、雅亿、君联加注；A+：国寿股权、君联、晶泰；战略：上海国投先导、石药国方基金","pos":"器官芯片 + 高内涵成像 + 多组学，是药效验证数据的上游生产者","risk":"为晶泰科技孵化企业，客户名单含 MNC 但未披露合同额","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-11-18","round":"战略投资","amount":"数千万人民币","note":""},{"date":"2026-06-30","round":"A+","amount":"近 2 亿元","note":""},{"date":"2026-04-02","round":"A 轮","amount":"超 2 亿元","note":""}],"bdEvents":[],"amt":4.5,"finCnt":3,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"艾凯生物","city":"上海","listing":"","founded":"2021","year":"2021","team":"","track":"AI 类器官与细胞治疗","tech":"AI 驱动 iPSC 细胞治疗与 iPSC 类器官平台","progress":"iPSC 多巴胺能前体细胞帕金森 IIT 积极结果；癫痫等产品进 IND","fin":"2026-03-09  A3 轮  过亿元","bd":"","inv":"知壹投资、沃杰资本联合领投；联新资本追加","pos":"类器官 + 细胞治疗，存在组学与药敏检测需求","risk":"团队背景未核实；AI 为研发体系一部分","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-03-09","round":"A3 轮","amount":"过亿元","note":""}],"bdEvents":[],"amt":1.2,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"锋寻生物 DeliNova","city":"上海","listing":"","founded":"2023","year":"2023","team":"","track":"AI 类器官与细胞治疗","tech":"生成式 AI + 体内 CAR-T（慢病毒载体、T 细胞靶向递送）","progress":"血液瘤/实体瘤管线处非临床与注册申报阶段","fin":"2026-10-26  Pre-A  亿元","bd":"","inv":"比邻星投资、约印医疗基金、疆亘资本新进；君联、宏沣、菡源追加","pos":"AI 用于囊膜蛋白与纳米抗体设计，属管线型公司","risk":"AI 为工具环节；临床数据未披露","basis":"","block":"","phd":false,"stage":"早期","finEvents":[{"date":"2026-10-26","round":"Pre-A","amount":"亿元","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"动力耀速","city":"北京","listing":"","founded":"2021-11","year":"2021","team":"","track":"AI 类器官与细胞治疗","tech":"高通量器官芯片+AI技术开发临床前药物毒性预测工具","progress":"Xellar是一家集人工智能、机器学习和大规模湿实验室实验于一体的生物技术公司，致力于解决现代药物发现中最具挑战性的问题——利用人类生物学的复杂性来加速药物发现和开发。","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"高通量器官芯片+AI技术开发临床前药物毒性预测工具","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"云谷智药","city":"杭州","listing":"","founded":"2021-02","year":"2021","team":"","track":"AI 类器官与细胞治疗","tech":"人工智能基因编辑治疗解决方案提供商","progress":"围绕基因编辑治疗，西湖云谷正开展以高通量Biotech数据产出与深度学习模型建立相迭代的前沿技术开发，并搭建原创技术驱动的基因编辑疗法开发平台AIdit，致力走通人工智能技术在基因治疗领域落地的全流程。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"人工智能基因编辑治疗解决方案提供商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"分子智力","city":"杭州","listing":"","founded":"2021-12","year":"2021","team":"","track":"AI 类器官与细胞治疗","tech":"AI基因编辑及基因治疗服务提供","progress":"杭州分子智力生物科技有限公司是一家专注AI基因编辑、基因治疗领域的初创企业。","fin":"最新轮次：天使轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI基因编辑及基因治疗服务提供","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"天使轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"劲风生物","city":"青岛","listing":"","founded":"2020-09","year":"2020","team":"","track":"AI 类器官与细胞治疗","tech":"肿瘤细胞治疗产品研发","progress":"劲风生物是一家肿瘤细胞治疗产品研发商，专注在快速推进肿瘤细胞治疗产品研发和临床应用。劲风生物基于基因组学和蛋白质组学，突破了肿瘤液态活检及单细胞测序技术上的瓶颈，通过结合无创肿瘤检测筛查在精准细胞治疗领域的研发及应用、利用生物信息技术及人工智能技术深度挖掘肿瘤多组学数据，以期智能优化细胞治疗策略，提高肿瘤治疗有效性，提","fin":"最新轮次：A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"肿瘤细胞治疗产品研发","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"北京知因生物医疗技术","city":"北京","listing":"","founded":"","year":"","team":"","track":"AI 类器官与细胞治疗","tech":"AI驱动细胞重编程技术开发商","progress":"AI驱动细胞重编程技术开发商","fin":"最新轮次：种子轮（药渡口径，未标年份）","bd":"","inv":"","pos":"AI驱动细胞重编程技术开发商","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"种子轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"04","mod":"类器官与细胞治疗","modFull":"AI 类器官与细胞治疗","color":"#6B5B95","name":"莱芒","city":"深圳","listing":"","founded":"2021-07","year":"2021","team":"","track":"AI 类器官与细胞治疗","tech":"AI+免疫代谢重编程技术治疗实体瘤","progress":"莱芒生物是一家处于临床阶段的免疫代谢创新药物研发公司，专注于研发、生产和商业化新型肿瘤免疫治疗药物，创始团队来自全球顶尖理工院校瑞士洛桑联邦理工学院（EPFL）。","fin":"最新轮次：股权融资（药渡口径，未标年份）","bd":"","inv":"","pos":"AI+免疫代谢重编程技术治疗实体瘤","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"战略 / 并购","finEvents":[{"date":"","round":"股权融资","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"05","mod":"科研基础设施","modFull":"AI 科研基础设施与自动化","color":"#3F6AA8","name":"深势科技 DP Technology","city":"北京","listing":"","founded":"2018","year":"2018","team":"张林峰（普林斯顿）","track":"AI 科研基础设施与自动化","tech":"Uni-Mol / Uni-RNA 分子模型；Hermite 科学计算平台；AI for Science 基础设施","progress":"2026 上半年累计融资超 10 亿元；服务材料、生物医药多领域","fin":"2026 上半年  累计超 10 亿元（轮次未拆分）\n2025-12  C 轮  超 8 亿元\n最新轮次：C轮（药渡口径，未标年份）","bd":"","inv":"达晨财智、京国瑞、北京市 AI 基金、北京市医药健康基金、联想创投、元禾璞华；百度风投、高瓴","pos":"分子模拟基础设施，服务药企研发但自身不做管线","risk":"2026 融资的口径为“累计”，与 2025-12 C 轮可能重叠","basis":"","block":"","phd":true,"stage":"C 轮及以后","finEvents":[{"date":"2026 上半年","round":"累计超 10 亿元（轮次未拆分）","amount":"","note":""},{"date":"2025-12","round":"C 轮","amount":"超 8 亿元","note":""},{"date":"","round":"C轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":8.0,"finCnt":1,"bdCnt":0,"hasBD":false},{"code":"05","mod":"科研基础设施","modFull":"AI 科研基础设施与自动化","color":"#3F6AA8","name":"立妙达","city":"苏州","listing":"","founded":"2021-12","year":"2021","team":"浙大博士团队 + 海归","track":"AI 科研基础设施与自动化","tech":"AI Infra + 复合机器人；AI4S 无人实验室；半导体/光模块黑灯工厂","progress":"2026 在手及意向订单近 10 亿元（美光累计数亿元）；B3 轮数亿元已超额认购","fin":"2026-10-22  B1 + B2  合计近 5 亿元\n2026-03-16  A+  过亿元","bd":"","inv":"产业资本、头部金融机构、国资战略投资人；老股东追投（名单未披露）","pos":"实验室自动化设备供应商，是数据生产工具而非数据买方","risk":"Q1 榜单记为“立妙达药物科技（AIDD 先导物发现）”，与“立妙达智能（AI Infra）”名称接近，主体需核实","basis":"","block":"","phd":false,"stage":"A 轮","finEvents":[{"date":"2026-10-22","round":"B1 + B2","amount":"合计近 5 亿元","note":""},{"date":"2026-03-16","round":"A+","amount":"过亿元","note":""}],"bdEvents":[],"amt":6.2,"finCnt":2,"bdCnt":0,"hasBD":false},{"code":"05","mod":"科研基础设施","modFull":"AI 科研基础设施与自动化","color":"#3F6AA8","name":"晶泰科技 XtalPi","city":"深圳","listing":"02228.HK","founded":"2014","year":"2014","team":"温书豪、马健、赖力鹏","track":"AI 科研基础设施与自动化","tech":"AI + 机器人自动化实验室；XtalPi Science 平台；上万平米实验室集群","progress":"2026-05 港股再融资 2.9 亿港元（用于 AI 自主实验室）；孵化无界进化、耀速等","fin":"2026-05  港股配售  2.9 亿港元\n2024-06  港股 18C 上市","bd":"2025-08  DoveTree  59.9 亿美元（约 470 亿港元；首付 5100 万 + 第二笔 1900 万美元）","inv":"腾讯自 A 轮起累计持股 13.66%，为第一大外部机构股东；红杉中国、谷歌、软银、国寿、中生制药","pos":"自动化实验室集群本身是数据生产方，也是检测/耗材采购方","risk":"DoveTree 交易为 2025 年公告，2026 年仅确认 1900 万美元里程碑","basis":"","block":"","phd":true,"stage":"IPO / 上市","finEvents":[{"date":"2026-05","round":"港股配售","amount":"2.9 亿港元","note":""},{"date":"2024-06","round":"港股 18C 上市","amount":"","note":""}],"bdEvents":[{"date":"2025-08","text":"DoveTree  59.9 亿美元（约 470 亿港元；首付 5100 万 + 第二笔 1900 万美元）"}],"amt":2.67,"finCnt":1,"bdCnt":1,"hasBD":true},{"code":"05","mod":"科研基础设施","modFull":"AI 科研基础设施与自动化","color":"#3F6AA8","name":"青云瑞晶","city":"深圳","listing":"","founded":"2019-06","year":"2019","team":"","track":"AI 科研基础设施与自动化","tech":"基于结构解析技术MicroED的药物研发平台","progress":"青云瑞晶是一个基于结构解析技术MicroED的药物研发平台，致力于开发First-in-Class小分子靶向创新药。开发的“基于MicroED技术的药物发现平台”由MicroED平台、药物筛选平台和AI计算平台组成，能够充分利用MicroED技术的结构解析能力，提供大量高质量数据，并结合实验与计算的优势，为攻克目前难以","fin":"最新轮次：Pre-A轮（药渡口径，未标年份）","bd":"","inv":"","pos":"基于结构解析技术MicroED的药物研发平台","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"","block":"","phd":true,"stage":"早期","finEvents":[{"date":"","round":"Pre-A轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"和铂医药 Harbour BioMed","city":"上海","listing":"","founded":"2016","year":"2016","team":"王劲松","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"Hu-mAtrIx AI 平台（子公司诺纳生物 2025-03 推出）；全人源 AI HCAb 生成与筛选模型（2025-10）；Harbour Mice / HBICE / HBICA 抗体平台","progress":"AI HCAb 模型基于 900 万条 NGS HCAb 序列，de novo 生成 107 个新序列，靶点命中率由 8.7% 提升至 78.5%，其中 20 个经湿实验验证高活性、平均产量超 700 mg/L；目标 2028 年建成 AI 驱动自动化平台","fin":"","bd":"2026 与百时美施贵宝共同开发新一代多特异性抗体；此前与阿斯利康、辉瑞、大塚、艾伯维、莫德纳等合作，累计总额超百亿美元","inv":"—（公众公司）","pos":"Hu-mAtrIx：微调 LLM 做序列生成 + AI 分类/成药性预测 + 湿实验回流闭环，是 Biotech 自建 AI 平台的典型样本","risk":"命中率与产量为公司自述；BD 总额含里程碑，非已实现收入","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[{"date":"2026","text":"与百时美施贵宝共同开发新一代多特异性抗体；此前与阿斯利康、辉瑞、大塚、艾伯维、莫德纳等合作，累计总额超百亿美元"}],"amt":0,"finCnt":0,"bdCnt":1,"hasBD":true},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"恒瑞医药","city":"连云港","listing":"600276.SH","founded":"1970","year":"1970","team":"孙飘扬","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"灵枢 AIDD 平台（靶点发现到临床全流程）；AiTEM 人工智能制剂创新平台（已本地化部署）","progress":"首款 AI 驱动的 JAK1 抑制剂已提交上市申请；AI 已融入靶点发现、大分子与多肽设计、小分子生成与优化全流程；2026H1 研发投入 46.05 亿元，占营收 29.8%","fin":"","bd":"","inv":"—（公众公司）","pos":"灵枢 + AiTEM：国内创新药龙头把 AI 同时压进「分子发现」和「制剂开发」两端","risk":"平台量化收益未公开；AI 管线占比未披露","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"石药集团","city":"石家庄","listing":"01093.HK","founded":"1997","year":"1997","team":"蔡东晨","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"「AI 引擎双轮驱动」药物发现平台（2011 年 CADD 研究室起步）；AI 算法底座 + 自动化合成实验室","progress":"新药早期发现时间缩短超 30%、研发成本降近一半、候选化合物筛选准确率提升近 3 倍、早期成功率提升 50%–60%；平台入选工信部 2025 数字化转型「数字三品」典型案例","fin":"","bd":"2024 年以来与阿斯利康 4 次合作，累计潜在总额约 276 亿美元；小分子、多肽、siRNA 均用 AI 完成生成与序列优化","inv":"—（公众公司）","pos":"AI 引擎双轮驱动：国内把 AI 直接变成 BD 议价筹码的最强案例（阿斯利康 4 单）","risk":"效率提升幅度为中报口径；BD 为潜在总额含里程碑","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[{"date":"2024","text":"年以来与阿斯利康 4 次合作，累计潜在总额约 276 亿美元；小分子、多肽、siRNA 均用 AI 完成生成与序列优化"}],"amt":0,"finCnt":0,"bdCnt":1,"hasBD":true},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"中国生物制药 / 正大天晴","city":"北京","listing":"","founded":"1997","year":"1997","team":"谢承润","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"AI 驱动的药物开发平台（靶点发现到分子筛选全链路）；OAPD 口服蛋白降解剂发现平台；AI-PROTAC","progress":"早期研发周期缩短 50% 以上；TQB3909、TQH3906 等项目进入 NDA、临床及临床前；发布「AI+业务全景地图」，AI 覆盖研产销","fin":"","bd":"","inv":"—（公众公司）","pos":"分子智能—临床智能—制造智能—组织智能四层体系，是大药企 AI 落地最完整的叙事","risk":"具体平台名称与算法细节未公开；效果为公司自述","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"百济神州","city":"北京","listing":"","founded":"2010","year":"2010","team":"欧雷强、王晓东","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"临床开发环节的 AI 应用（数据收集、清洗、锁库）；AI 辅助靶点验证","progress":"数据收集到数据库锁定时间缩短 58.7%；从昂胜医药引进 AI 驱动的 CDK2 抑制剂 BG-68501","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 主战场在临床运营而非分子设计，是「后半程 AI」的代表","risk":"自研 AI 平台细节披露少；58.7% 为公司口径","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"信达生物","city":"苏州","listing":"01801.HK","founded":"2011","year":"2011","team":"俞德超","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"与 WeComput 共建「国清院」一站式 AI 药物研发平台，整合 NVIDIA BioNeMo，覆盖靶点发现到分子优化","progress":"平台已投入使用，支撑管线早期发现","fin":"","bd":"","inv":"—（公众公司）","pos":"国清院：Biotech 与 AI 公司共建平台、而非自建，是另一条路径","risk":"自研比重不明，平台归属与知识产权安排未披露","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"康方生物","city":"中山","listing":"09926.HK","founded":"2012","year":"2012","team":"夏瑜、李百勇","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"AI 驱动一体化药物发现平台（抗体 + 核酸）；高精度结构预测、免疫原性预测、全自动人源化、一步式序列优化等专属矩阵","progress":"CSO 李百勇称「投入非常大，回报也非常大」；AI 已嵌入药物发现、设计、成药性全环节","fin":"","bd":"","inv":"—（公众公司）","pos":"把 AI 做成抗体工程的流水线，序列设计到临床端到端赋能","risk":"平台量化指标未公开","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"翰森制药","city":"连云港","listing":"03692.HK","founded":"1995","year":"1995","team":"钟慧娟","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"AIDD 全流程（2019 年与 Atomwise 合作起）；AI + 口服环肽（引入昂心生物平台）","progress":"2026-11 与昂心生物订立合作，用其环肽原生 AI 平台发现新型口服环肽；自研 HS-10529（KRAS G12D）、HS-10542 等 FIC 候选分子","fin":"","bd":"2026-11 与昂心生物合作：最高付款 3.17 亿元 + 销售净额个位数分成；2026-07 口服环肽 IL-23 拮抗剂 HS-20118 授权 Avere，总额超 20 亿美元","inv":"—（公众公司）","pos":"「引进 AI 平台 + 自研 AIDD」并行，环肽是其 AI 切入点","risk":"3.17 亿元为潜在总额；与 Atomwise 合作现状未更新","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[{"date":"2026-11","text":"与昂心生物合作：最高付款 3.17 亿元 + 销售净额个位数分成；2026-07 口服环肽 IL-23 拮抗剂 HS-20118 授权 Avere，总额超 20 亿美元"}],"amt":0,"finCnt":0,"bdCnt":1,"hasBD":true},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"荣昌生物","city":"烟台","listing":"09995.HK / 688331.SH","founded":"2008","year":"2008","team":"房健民","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"AI 驱动靶点发现平台（多组学深度生物学网络分析）；AI 辅助蛋白质工程；6 大 AI 药物警戒模块","progress":"AI 已用于靶点发现与蛋白工程；与 ARGUS 供应商联合开发药物警戒功能模块","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 同时用在「前端找靶点」和「后端药物警戒」，后者在国内少见","risk":"平台名称与效果未公开","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"映恩生物","city":"上海","listing":"","founded":"2019","year":"2019","team":"朱忠远","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"三大 AI 平台：DBNexus（靶点筛选）、DBApexAI（药物设计）、DBMidas（模型驱动开发）","progress":"已组建独立数据科学与 AI 部门；基于 AI 发现 DB-1329（CDCP1 ADC）","fin":"","bd":"","inv":"—（公众公司）","pos":"ADC 公司把 AI 拆成「靶点—设计—开发」三段平台，结构最清晰","risk":"三个平台的技术细节与验证数据未公开","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"诺诚健华","city":"北京","listing":"","founded":"2015","year":"2015","team":"施一公、崔霁松","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"AI 加速药物发现；获批「AI 赋能创新药物研发重点实验室」","progress":"已将 AI 纳入早期发现流程；重点实验室获批","fin":"","bd":"","inv":"—（公众公司）","pos":"以重点实验室为载体的 AI 布局，偏研究型","risk":"AI 平台的具体能力与产出未披露","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"三生制药","city":"沈阳","listing":"01530.HK","founded":"1993","year":"1993","team":"娄竞","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"子公司三生国健设立 AI 探索小组","progress":"AI 尚处探索阶段，主要用于早期研究","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 权重低，属「已开始但未成体系」一档","risk":"无平台、无模型、无量化产出，仅组织动作","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"科伦药业 / 科伦博泰","city":"成都","listing":"002422.SZ / 06990.HK","founded":"1996","year":"1996","team":"刘革新","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"合成生物学中的 AI 应用；发酵过程控制 AI 优化","progress":"AI 用于发酵过程控制，实现产量提升 3%–5%","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 落在「生物制造工艺」而非分子设计，属生产端增效","risk":"提升幅度为公司口径；与药物发现无关","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"复宏汉霖 Henlius","city":"上海","listing":"","founded":"2010","year":"2010","team":"刘世高、姜伟东","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"与深势科技合作探索抗体药物与 ADC 的 AI 研发路径；AI 辅助分子设计与可开发性评估","progress":"2025 年起与深势科技联手，把 AI 用于抗体与 ADC 研发；HLX 系列管线持续推进","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 用于抗体与 ADC 的可开发性评估，属「合作引入 + 内部落地」型","risk":"合作深度与 AI 产出未公开，仅见合作公告","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"06","mod":"药企自建 AI","modFull":"药企自建 AI 平台（上市 / 成熟企业）","color":"#97702F","name":"昂心生物","city":"—","listing":"","founded":"","year":"","team":"","track":"药企自建 AI 平台（上市 / 成熟企业）","tech":"环肽原生 AI 平台：非天然氨基酸（NCAA）专有技术 + 分子设计/构象预测/物理计算/内部实验贯通","progress":"已与翰森制药达成合作，单轮设计—验证—反馈约 1 个月；可协同优化活性、膜渗透性与稳定性","fin":"—（未见融资披露）","bd":"2026-11 授权翰森制药使用其 AI 平台，最高收款 3.17 亿元 + 销售分成","inv":"","pos":"专为环肽设计的 AI 平台，属「垂直分子类型」的稀缺标的","risk":"公司主体、团队、融资历史均未公开，仅见翰森公告","basis":"","block":"","phd":false,"stage":"无一级融资","finEvents":[{"date":"","round":"—（未见融资披露）","amount":"","note":""}],"bdEvents":[{"date":"2026-11","text":"授权翰森制药使用其 AI 平台，最高收款 3.17 亿元 + 销售分成"}],"amt":0,"finCnt":0,"bdCnt":1,"hasBD":true},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"康龙化成","city":"北京","listing":"","founded":"2004","year":"2004","team":"楼柏良","track":"大分子","tech":"「玲珑」医药数据理解大模型（2026-10 发布）；AI 驱动酶与蛋白设计；冷冻电镜自动化数据采集；控股海心智惠","progress":"玲珑大模型已发布，用于医药数据理解与研发决策；成立临床 AI 创新中心","fin":"","bd":"","inv":"—（公众公司）","pos":"CXO 里少数自研行业大模型的公司（玲珑）","risk":"玲珑的参数规模、评测与商业化方式未披露","basis":"小分子起家，但已建大分子与细胞基因治疗 CRO/CDMO；AI 落在酶与蛋白设计、冷冻电镜数据采集","block":"大分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"昭衍新药","city":"北京","listing":"","founded":"1995","year":"1995","team":"冯宇霞","track":"大分子","tech":"临床前安全评价；自建实验动物繁殖基地；AI 辅助病理与毒理判读","progress":"国内新分子安评刚需，实验猴自供","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 权重低；核心资产是实验猴与 GLP 资质","risk":"AI 应用范围未披露","basis":"临床前安全性评价以生物药为强项（实验猴自供 + GLP 资质），AI 用于病理与毒理判读","block":"大分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"药明康德","city":"上海","listing":"","founded":"2000","year":"2000","team":"李革","track":"小分子","tech":"CRDMO 一体化平台；AI 嵌入药物发现、工艺开发与生产","progress":"2026H1 收入 289 亿元，持续经营在手订单 664.3 亿元；AI 用于分子设计与工艺优化","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 是规模化服务能力的增效工具，不对外单卖平台","risk":"AI 相关收入未单独披露","basis":"小分子化学 CRDMO 是基本盘；TIDES 多肽/寡核苷酸属化学大分子，兼营。生物药大分子主体在药明生物（02269.HK，独立上市）","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"凯莱英","city":"天津","listing":"002821.SZ / 06821.HK","founded":"1998","year":"1998","team":"HAO HONG","track":"小分子","tech":"连续反应技术 + AI 工艺开发；CDMO 工艺放大","progress":"AI 用于工艺参数优化与连续制造","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 在「工艺与生产」端，属制造型 AI","risk":"AI 投入与收益未量化","basis":"小分子 API/中间体 CDMO 与连续反应技术为主；化学大分子（多肽、寡核苷酸）为新兴业务","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"美迪西","city":"上海","listing":"","founded":"2004","year":"2004","team":"陈春麟","track":"小分子","tech":"NAMs（新方法学）平台；AI 辅助蛋白预测与化合物评估；多国 GLP 资质","progress":"以类器官/芯片等 NAMs 替代部分动物实验，配合 AI 评估","fin":"","bd":"","inv":"—（公众公司）","pos":"NAMs + AI 的组合，是「湿实验前移」的服务商侧","risk":"NAMs 平台的验证数据未公开","basis":"药物发现与药学研究以小分子化学为主；NAMs 与 AI 蛋白预测同时服务生物药评价","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"皓元医药","city":"上海","listing":"","founded":"2006","year":"2006","team":"郑保富","track":"小分子","tech":"MedChemAI 智能平台：化合物库 + AI 筛选 + 全新化合物生成 + 大环分子 AI 设计 + 定制合成","progress":"面向全球药企输出一站式智能化药物筛选服务","fin":"","bd":"","inv":"—（公众公司）","pos":"MedChemAI：把 AI 设计直接接到自有化合物库与合成产能上","risk":"平台客户数与收入贡献未披露","basis":"MedChemAI 建在自有小分子化合物库与分子砌块产能上（含大环分子设计）","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"药石科技","city":"南京","listing":"300725.SZ","founded":"2006","year":"2006","team":"杨民民","track":"小分子","tech":"分子砌块库；AI 筛选后的合成验证","progress":"为 AI 生成的候选分子提供砌块与合成支持","fin":"","bd":"","inv":"—（公众公司）","pos":"AI 权重低，本质是「AI 下游的合成产能」","risk":"无自研 AI 平台","basis":"小分子分子砌块库；为 AI 生成的候选分子提供砌块与合成验证","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"成都先导","city":"成都","listing":"688222.SH","founded":"2012","year":"2012","team":"李进","track":"小分子","tech":"DEL（DNA 编码化合物库）+ AI 筛选；万亿级化合物库","progress":"DEL 库与 AI 结合用于靶点筛选与苗头化合物挖掘","fin":"","bd":"","inv":"—（公众公司）","pos":"DEL+AI：用万亿级实体库给 AI 提供真实筛选数据","risk":"AI 在筛选中的权重未量化","basis":"DEL（DNA 编码化合物库）以万亿级小分子库为核心，AI 用于库内筛选与苗头挖掘","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"泓博医药","city":"上海","listing":"","founded":"2007","year":"2007","team":"PING CHEN","track":"小分子","tech":"DiOrion-GPT 自研制药大模型；AI 药物研发技术平台","progress":"累计落地数十个 AI 赋能新药项目","fin":"","bd":"","inv":"—（公众公司）","pos":"DiOrion-GPT：CRO 里较早自研垂类大模型的一家","risk":"项目数与商业转化未披露","basis":"DiOrion-GPT 服务小分子化学合成与成药性优化","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"诺康达","city":"北京","listing":"","founded":"2013","year":"2013","team":"","track":"小分子","tech":"AI² / SICRO：合成、制剂、分析三位一体高通量自动化，覆盖小试到量产","progress":"干湿闭环服务，面向创新药 CMC","fin":"—（未见 2026 融资披露）","bd":"","inv":"","pos":"AI² 干湿闭环，把 CMC 环节自动化","risk":"融资历史与客户未核实","basis":"AI²/SICRO 覆盖合成—制剂—分析，面向小分子创新药 CMC；生物药制剂非重点","block":"小分子","phd":false,"stage":"无一级融资","finEvents":[{"date":"","round":"—（未见 2026 融资披露）","amount":"","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"泰格医药","city":"杭州","listing":"300347.SZ / 03347.HK","founded":"2004","year":"2004","team":"叶小平","track":"跨类型","tech":"医学大模型 + 智能化临床运营（患者招募、数据管理、医学编码）","progress":"AI 用于临床试验全流程提效","fin":"","bd":"","inv":"—（公众公司）","pos":"临床 CRO 的 AI 化，落在运营效率而非科学发现","risk":"模型名称与效果未公开","basis":"临床 CRO，服务对象不区分分子类型；AI 用于患者招募、数据管理、医学编码等运营环节","block":"跨类型","phd":false,"stage":"无一级融资","finEvents":[],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"海心智惠","city":"杭州","listing":"","founded":"","year":"","team":"","track":"跨类型","tech":"肿瘤全病程管理与真实世界研究（RWS）；AI 辅助数据治理","progress":"康龙化成控股子公司，承接临床与真实世界数据业务","fin":"—（康龙化成控股，未单独融资）","bd":"","inv":"康龙化成（控股）","pos":"RWS + 肿瘤数据，是 AI 训练与药企证据需求的数据源","risk":"收入与数据规模未公开","basis":"肿瘤全病程管理与真实世界研究，属临床数据服务，不区分分子类型","block":"跨类型","phd":false,"stage":"无一级融资","finEvents":[{"date":"","round":"—（康龙化成控股，未单独融资）","amount":"","note":""}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false},{"code":"07","mod":"CRO / CDMO","modFull":"CRO / CDMO 的 AI 工具链","color":"#4C7284","name":"新视焰","city":"杭州","listing":"","founded":"2020-07","year":"2020","team":"","track":"跨类型","tech":"数字化临床研究工具提供","progress":"新视焰是一家医疗IT基础设施服务商，提供临床试验领域提供数字化平台及服务，旨在通过大数据、人工智能等技术手段为临床试验行业的药企、CRO公司、SMO公司、医院提供产品和服务，主要产品有临床试验远程监查平台（CTRM）。","fin":"最新轮次：A+轮（药渡口径，未标年份）","bd":"","inv":"","pos":"数字化临床研究工具提供","risk":"药渡「人工智能」标签口径，未经二次核实；轮次取最新一轮，未标年份","basis":"临床与数据服务，不区分分子类型","block":"跨类型","phd":true,"stage":"A 轮","finEvents":[{"date":"","round":"A+轮","amount":"","note":"药渡口径，未标年份"}],"bdEvents":[],"amt":0,"finCnt":0,"bdCnt":0,"hasBD":false}],"finance":[{"co":"百图生科 BioMap","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026","round":"B 轮","amount":"超 1 亿美元（报道口径）","yi":7.1,"inv":"GGV 纪源资本、百度、君联资本；本轮投资方未完整披露"},{"co":"元示科技 Primordia","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-11-19","round":"Pre-A","amount":"近 3 亿元","yi":3.0,"inv":"君联领投；华夏瓴投、招商局中国基金、京东关联基金、鼎晖 VGC、CMC 跟投；老股东 Monolith、创新工场、道彤、燕缘加注；光源资本 FA"},{"co":"自然常数","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-06","round":"天使轮","amount":"超 2 亿元（华兰股份全资子公司灵擎数智增资 2.05 亿元，持股 34.17%）","yi":2.0,"inv":"灵擎数智（华兰股份 301093）领投；和特能源、浙江栗桃跟投"},{"co":"元示科技 Primordia","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-10","round":"天使+","amount":"近 1 亿元","yi":1.0,"inv":"君联领投；华夏瓴投、招商局中国基金、京东关联基金、鼎晖 VGC、CMC 跟投；老股东 Monolith、创新工场、道彤、燕缘加注；光源资本 FA"},{"co":"华源智因 GeneSight","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-11-26","round":"天使轮","amount":"超 1 亿元","yi":1.0,"inv":"华盖领投；华方、华映、梅花（含中珠医疗）、同新、讯飞创投、启赋跟投；向阳资本 FA"},{"co":"无界进化 INFevo","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-11-16","round":"Pre-A","amount":"超 1 亿元","yi":1.0,"inv":"星连资本、Prosperity7、华盖、华控、德同联合投资；顺为、红杉中国、松禾追加"},{"co":"深度细胞","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-08-10","round":"种子轮","amount":"近 1 亿元","yi":1.0,"inv":"中科创星、顺禧基金、千骥资本联合领投；鼎峰科创、水木创投、清科控股跟投"},{"co":"元示科技 Primordia","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-06","round":"天使轮","amount":"数千万元","yi":0.5,"inv":"君联领投；华夏瓴投、招商局中国基金、京东关联基金、鼎晖 VGC、CMC 跟投；老股东 Monolith、创新工场、道彤、燕缘加注；光源资本 FA"},{"co":"华源智因 GeneSight","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-07","round":"种子轮","amount":"数千万元","yi":0.5,"inv":"华盖领投；华方、华映、梅花（含中珠医疗）、同新、讯飞创投、启赋跟投；向阳资本 FA"},{"co":"无界进化 INFevo","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-06","round":"天使轮","amount":"数千万元","yi":0.5,"inv":"星连资本、Prosperity7、华盖、华控、德同联合投资；顺为、红杉中国、松禾追加"},{"co":"科理新序","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-09","round":"天使轮","amount":"近 5000 万元","yi":0.5,"inv":"未披露"},{"co":"西湖欧米","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-Q3","round":"A 轮","amount":"数千万","yi":0.5,"inv":"未披露"},{"co":"百曜科技","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-06-05","round":"新一轮","amount":"数千万元","yi":0.5,"inv":"本轮未披露；历史股东含百度风投、顺禧基金"},{"co":"璨辰科技","mod":"AI 虚拟细胞与多组学（AIVC）","date":"2026-Q3","round":"天使++","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"华深智药 Helixon / Earendil","mod":"AI 蛋白与大分子设计","date":"2026-03-23","round":"B 轮","amount":"7.87 亿美元","yi":55.88,"inv":"Dimension、DST、高瓴主导；赛诺菲、Biotech Development Fund（高瓴与辉瑞）参投；五源、高榕早期进入"},{"co":"Anew Labs（新生实验室）","mod":"AI 蛋白与大分子设计","date":"2026-09","round":"首轮","amount":"2.9 亿美元","yi":20.59,"inv":"红杉中国、IDG、高瓴创投领投；五源联合领投；中国生物制药、上海未来产业基金战略投资"},{"co":"元思生肽","mod":"AI 蛋白与大分子设计","date":"2026-03-31","round":"B 轮","amount":"1.5 亿美元","yi":10.65,"inv":"未披露；阿斯利康为股东"},{"co":"分子之心 MoleculeMind","mod":"AI 蛋白与大分子设计","date":"2026-06-17","round":"A 轮系列","amount":"累计超 1 亿美元","yi":7.1,"inv":"蓝桥资本、复星创富、浦东创投等联合出资；凯赛生物、芯航、BV 加注"},{"co":"寻明生科 Aureka","mod":"AI 蛋白与大分子设计","date":"2026-08","round":"B 系列","amount":"1 亿美元","yi":7.1,"inv":"B 轮由 Granite Asia 领投（其余未完整披露）"},{"co":"百奥几何 BioGeometry","mod":"AI 蛋白与大分子设计","date":"2026-10-28","round":"A+","amount":"1 亿美元（A 轮系列累计）","yi":7.1,"inv":"A+：国寿资本领投；国开科创、瑞力、国方、上海生物医药基金、达晨加注；指数资本 FA。A：上海生物医药转化基金、国科投资、达晨"},{"co":"华深智药 Helixon / Earendil","mod":"AI 蛋白与大分子设计","date":"2022-06","round":"A 轮","amount":"近 5 亿元","yi":5.0,"inv":"Dimension、DST、高瓴主导；赛诺菲、Biotech Development Fund（高瓴与辉瑞）参投；五源、高榕早期进入"},{"co":"百奥几何 BioGeometry","mod":"AI 蛋白与大分子设计","date":"2026-06","round":"A 轮","amount":"数亿元","yi":3.0,"inv":"A+：国寿资本领投；国开科创、瑞力、国方、上海生物医药基金、达晨加注；指数资本 FA。A：上海生物医药转化基金、国科投资、达晨"},{"co":"天鹜科技 Matwings","mod":"AI 蛋白与大分子设计","date":"2026-07-13","round":"A++ 轮","amount":"数亿元","yi":3.0,"inv":"A++：上海国投先导、国投创新联合领投；启明、金沙江加注。A+：中石油昆仑资本、涌铧、上海未来产业基金领投"},{"co":"途深智合 Toursyn","mod":"AI 蛋白与大分子设计","date":"2026-11-09","round":"Pre-A+ / Pre-A","amount":"合计数亿元","yi":3.0,"inv":"上海科创集团领投；浦东创投、舟山途毅、上海产业知识产权基金、金鼎、镁伽科技、清科控股"},{"co":"耐维思生物","mod":"AI 蛋白与大分子设计","date":"2026-08","round":"A 轮","amount":"数亿元","yi":3.0,"inv":"君联资本、康君资本联合领投；元生创投及其他产业方跟投"},{"co":"寻明生科 Aureka","mod":"AI 蛋白与大分子设计","date":"2026-04-28","round":"A+","amount":"3500 万美元","yi":2.48,"inv":"B 轮由 Granite Asia 领投（其余未完整披露）"},{"co":"天鹜科技 Matwings","mod":"AI 蛋白与大分子设计","date":"2026-03-16","round":"A+ 轮","amount":"超 2 亿元","yi":2.0,"inv":"A++：上海国投先导、国投创新联合领投；启明、金沙江加注。A+：中石油昆仑资本、涌铧、上海未来产业基金领投"},{"co":"粒影生物","mod":"AI 蛋白与大分子设计","date":"2026-11-27","round":"A+ 轮","amount":"超 1 亿元","yi":1.0,"inv":"皓禾资本领投；光明科学城产发集团、南京大健康基金"},{"co":"砺博生物","mod":"AI 蛋白与大分子设计","date":"2026-10-31","round":"A 轮","amount":"近 1 亿元","yi":1.0,"inv":"正心谷、创新工场、中金资本私募、元生创投"},{"co":"华深智药 Helixon / Earendil","mod":"AI 蛋白与大分子设计","date":"2021","round":"天使","amount":"数千万美元","yi":0.5,"inv":"Dimension、DST、高瓴主导；赛诺菲、Biotech Development Fund（高瓴与辉瑞）参投；五源、高榕早期进入"},{"co":"百奥几何 BioGeometry","mod":"AI 蛋白与大分子设计","date":"2022-09","round":"天使","amount":"千万级美元","yi":0.3,"inv":"A+：国寿资本领投；国开科创、瑞力、国方、上海生物医药基金、达晨加注；指数资本 FA。A：上海生物医药转化基金、国科投资、达晨"},{"co":"百奥几何 BioGeometry","mod":"AI 蛋白与大分子设计","date":"2024-06","round":"Pre-A","amount":"未披露","yi":0.0,"inv":"A+：国寿资本领投；国开科创、瑞力、国方、上海生物医药基金、达晨加注；指数资本 FA。A：上海生物医药转化基金、国科投资、达晨"},{"co":"天鹜科技 Matwings","mod":"AI 蛋白与大分子设计","date":"2026-02-06","round":"A++","amount":"未披露","yi":0.0,"inv":"A++：上海国投先导、国投创新联合领投；启明、金沙江加注。A+：中石油昆仑资本、涌铧、上海未来产业基金领投"},{"co":"Click.mAb 科迈生物","mod":"AI 蛋白与大分子设计","date":"2026-03-02","round":"种子+轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"剂泰科技 METiS","mod":"AI 小分子与化学药发现","date":"2026-05","round":"港股 IPO","amount":"21 亿港元（基石 1.48 亿美元）","yi":19.32,"inv":"贝莱德（基石 5000 万美元）领衔；瑞银、韩国未来资产、日本欧力士；国风投创新基金；红杉中国"},{"co":"英矽智能 Insilico","mod":"AI 小分子与化学药发现","date":"2025","round":"E 轮","amount":"1.23 亿美元","yi":8.73,"inv":"礼来、腾讯为基石投资者；淡马锡、橡树、施罗德、瑞银等 15 家"},{"co":"望石智慧 StoneWise","mod":"AI 小分子与化学药发现","date":"2021-04","round":"B + B+","amount":"合计 1 亿美元","yi":7.1,"inv":"君联资本（B 领投）；光速中国、大湾区共同家园基金（B+ 领投）；线性资本、高瓴创投、长岭、SIG"},{"co":"深度智耀 DIP","mod":"AI 小分子与化学药发现","date":"2026-02-02","round":"D++","amount":"6000 万美元","yi":4.26,"inv":"鼎晖百孚、信宸资本、金镒资本、凯泰资本；红杉中国、新鼎资本加注"},{"co":"时安生物","mod":"AI 小分子与化学药发现","date":"2026-08","round":"A 轮系列","amount":"近 4 亿元","yi":4.0,"inv":"未完整披露（报道称多家新老机构参与）"},{"co":"药物牧场 DrugFarm","mod":"AI 小分子与化学药发现","date":"2026-07-13","round":"D 轮（首轮）","amount":"5500 万美元","yi":3.9,"inv":"浦东引领区国资领投；全部老股东全额跟投"},{"co":"德睿智药 MindRank","mod":"AI 小分子与化学药发现","date":"2026-07-08","round":"B 轮","amount":"5200 万美元","yi":3.69,"inv":"多家美元与人民币基金联合投资；凯乘资本独家 FA（名单未公开）"},{"co":"深度智耀 DIP","mod":"AI 小分子与化学药发现","date":"2025-12","round":"D+","amount":"5000 万美元","yi":3.55,"inv":"鼎晖百孚、信宸资本、金镒资本、凯泰资本；红杉中国、新鼎资本加注"},{"co":"高维医药","mod":"AI 小分子与化学药发现","date":"2026-10-15","round":"Pre-A","amount":"数亿元","yi":3.0,"inv":"华泰金斯瑞基金、东方嘉富联合领投；国方创投、瑞力、楚昌参投；兴华鼎立、西湖创新、广发信德追加；启峰资本 FA"},{"co":"炎明生物 PyroTech","mod":"AI 小分子与化学药发现","date":"2026-07-03","round":"Pre-B 轮","amount":"数亿元","yi":3.0,"inv":"上海国投先导领投；礼来亚洲、峰瑞资本加注"},{"co":"深度智耀 DIP","mod":"AI 小分子与化学药发现","date":"2026-03-04","round":"D3","amount":"4000 万美元","yi":2.84,"inv":"鼎晖百孚、信宸资本、金镒资本、凯泰资本；红杉中国、新鼎资本加注"},{"co":"艾斐智药 AIDrug","mod":"AI 小分子与化学药发现","date":"2026-09","round":"天使轮","amount":"亿元级","yi":1.5,"inv":"腾讯（报道口径，未见于公司公告）；其余未披露"},{"co":"科辉智药 Artivila","mod":"AI 小分子与化学药发现","date":"2026-06-25","round":"A 轮","amount":"近 1 亿元","yi":1.0,"inv":"松禾资本领投；君熠投资跟投；凯乘资本 FA"},{"co":"迈博智星","mod":"AI 小分子与化学药发现","date":"2026-03-23","round":"天使轮","amount":"近亿元","yi":0.8,"inv":"未披露"},{"co":"宇道生物 NUTSHELL","mod":"AI 小分子与化学药发现","date":"2026-09-15","round":"C1 轮","amount":"数千万美元","yi":0.5,"inv":"信宸资本、德诚资本联合领投；达晨财智、中生锡创鼎祺基金参投；点石资本 FA"},{"co":"珞方生物","mod":"AI 小分子与化学药发现","date":"2026-04-16","round":"种子轮","amount":"数千万元","yi":0.5,"inv":"未披露"},{"co":"达加医药","mod":"AI 小分子与化学药发现","date":"2026-08","round":"种子轮","amount":"数千万元","yi":0.5,"inv":"礼博士大健康领投；南山战新投、飞镖创新种子基金联合投资"},{"co":"艾斐智药 AIDrug","mod":"AI 小分子与化学药发现","date":"2026-10","round":"Pre-A","amount":"未披露","yi":0.0,"inv":"腾讯（报道口径，未见于公司公告）；其余未披露"},{"co":"云合智药","mod":"AI 小分子与化学药发现","date":"2026-03-30","round":"A++ 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"沃时数字科技","mod":"AI 小分子与化学药发现","date":"2026-03-16","round":"A+","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"沃时数字科技","mod":"AI 小分子与化学药发现","date":"2026-01-26","round":"A 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"MetaNovas 元炘执药","mod":"AI 小分子与化学药发现","date":"2026-03-09","round":"A+ 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"安酷生物","mod":"AI 小分子与化学药发现","date":"2026-04-27","round":"A 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"溪砾科技 Revir","mod":"AI 小分子与化学药发现","date":"2026-04-21","round":"A+ 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"百递博远","mod":"AI 小分子与化学药发现","date":"2026-04-09","round":"A+ 轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"无尽方舟","mod":"AI 小分子与化学药发现","date":"2026-05-18","round":"天使轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"源创智药","mod":"AI 小分子与化学药发现","date":"2026-06-12","round":"天使轮","amount":"未披露","yi":0.0,"inv":"未披露"},{"co":"英灵殿科技","mod":"AI 小分子与化学药发现","date":"2026-06-09","round":"天使轮","amount":"未披露","yi":0.0,"inv":"中科创星（参投，其余未披露）"},{"co":"希格生科 Signet","mod":"AI 类器官与细胞治疗","date":"2026-11-04","round":"A+ 轮（首关）","amount":"数亿元","yi":3.0,"inv":"A+：国寿股权领投；A 轮投资方未完整披露"},{"co":"睿健医药","mod":"AI 类器官与细胞治疗","date":"2026-06-01","round":"C1 轮","amount":"2.1 亿元","yi":2.1,"inv":"光合创投、杏泽资本联合领投"},{"co":"耀速科技 Xellar","mod":"AI 类器官与细胞治疗","date":"2026-06-30","round":"A+","amount":"近 2 亿元","yi":2.0,"inv":"A 轮：国寿股权领投，晶泰控股、雅亿、君联加注；A+：国寿股权、君联、晶泰；战略：上海国投先导、石药国方基金"},{"co":"耀速科技 Xellar","mod":"AI 类器官与细胞治疗","date":"2026-04-02","round":"A 轮","amount":"超 2 亿元","yi":2.0,"inv":"A 轮：国寿股权领投，晶泰控股、雅亿、君联加注；A+：国寿股权、君联、晶泰；战略：上海国投先导、石药国方基金"},{"co":"艾凯生物","mod":"AI 类器官与细胞治疗","date":"2026-03-09","round":"A3 轮","amount":"过亿元","yi":1.2,"inv":"知壹投资、沃杰资本联合领投；联新资本追加"},{"co":"希格生科 Signet","mod":"AI 类器官与细胞治疗","date":"2026-01-14","round":"A 轮","amount":"8000 万元","yi":0.8,"inv":"A+：国寿股权领投；A 轮投资方未完整披露"},{"co":"耀速科技 Xellar","mod":"AI 类器官与细胞治疗","date":"2026-11-18","round":"战略投资","amount":"数千万人民币","yi":0.5,"inv":"A 轮：国寿股权领投，晶泰控股、雅亿、君联加注；A+：国寿股权、君联、晶泰；战略：上海国投先导、石药国方基金"},{"co":"锋寻生物 DeliNova","mod":"AI 类器官与细胞治疗","date":"2026-10-26","round":"Pre-A","amount":"亿元","yi":0.0,"inv":"比邻星投资、约印医疗基金、疆亘资本新进；君联、宏沣、菡源追加"},{"co":"深势科技 DP Technology","mod":"AI 科研基础设施与自动化","date":"2025-12","round":"C 轮","amount":"超 8 亿元","yi":8.0,"inv":"达晨财智、京国瑞、北京市 AI 基金、北京市医药健康基金、联想创投、元禾璞华；百度风投、高瓴"},{"co":"立妙达","mod":"AI 科研基础设施与自动化","date":"2026-10-22","round":"B1 + B2","amount":"合计近 5 亿元","yi":5.0,"inv":"产业资本、头部金融机构、国资战略投资人；老股东追投（名单未披露）"},{"co":"晶泰科技 XtalPi","mod":"AI 科研基础设施与自动化","date":"2026-05","round":"港股配售","amount":"2.9 亿港元","yi":2.67,"inv":"腾讯自 A 轮起累计持股 13.66%，为第一大外部机构股东；红杉中国、谷歌、软银、国寿、中生制药"},{"co":"立妙达","mod":"AI 科研基础设施与自动化","date":"2026-03-16","round":"A+","amount":"过亿元","yi":1.2,"inv":"产业资本、头部金融机构、国资战略投资人；老股东追投（名单未披露）"}],"bd":[{"licensor":"晶泰科技","licensee":"DoveTree","date":"2025-08","total":"59.9 亿美元（约 470 亿港元）","cash":"首付 5100 万 + 第二笔 1900 万美元","target":"多款临床前大/小分子全球权益；DoveTree 由 Gregory Verdine 创立"},{"licensor":"英矽智能","licensee":"礼来 Lilly","date":"2026-03","total":"27.5 亿美元","cash":"首付 1.15 亿美元","target":"全球独家授权 + 联合研发"},{"licensor":"华深智药 Earendil","licensee":"赛诺菲","date":"2026-01","total":"25.6 亿美元","cash":"首付及近期最高 1.6 亿美元","target":"平台级战略合作，多自免/炎症靶点"},{"licensor":"英矽智能","licensee":"SK 生物制药","date":"2026-06","total":"25 亿美元","cash":"未披露","target":"神经免疫领域 AI 药物发现"},{"licensor":"华深智药 Earendil","licensee":"赛诺菲","date":"2025-04","total":"18.45 亿美元","cash":"首付 1.25 亿美元","target":"HXN-1002（α4β7×TL1A）、HXN-1003（TL1A×IL-23）"},{"licensor":"剂泰科技","licensee":"Boulevard Bio（Deerfield）","date":"2026-06","total":"16 亿美元","cash":"首付 2000 万美元","target":"MTS-128 三特异性 TCE 全球权益"},{"licensor":"英矽智能","licensee":"施维雅 Servier","date":"2026-01","total":"8.88 亿美元","cash":"首付 + 近期 3200 万美元","target":"肿瘤领域 AI 药物发现"},{"licensor":"英矽智能","licensee":"武田 Takeda","date":"2026-07","total":"6 亿美元","cash":"未披露","target":"多领域生成式 AI 合作"}]};
+const META = DATA.meta, MODS = DATA.mods, CO = DATA.companies, FIN = DATA.finance, BD = DATA.bd;
+
+const TABS = [
+  {id:'ov', label:'总览'},
+  {id:'lib', label:'公司库', cnt:META.total},
+  {id:'fin', label:'融资事件', cnt:META.finEvents},
+  {id:'bd', label:'BD 交易', cnt:META.bdEvents},
+  {id:'note', label:'口径与来源'},
+];
+let tab = 'ov';
+let F = {mod:'', city:'', stage:'', kw:'', amt:false, bd:false};
+let sortKey = 'amt', sortAsc = false;
+let curRows = [], curIdx = -1;
+let charts = [];
+
+const MODMAP = {}; MODS.forEach(m=>MODMAP[m.code]=m);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => (Math.round(n*10)/10).toFixed(n>=100?0:1).replace(/\.0$/,'');
+
+/* ============ shell ============ */
+function render(){
+  document.getElementById('subtitle').innerHTML =
+    `口径：AI 与生命科学结合的中国大陆主体，不限药物研发 · ${META.mods} 个模块 / ${META.total} 家公司
+     · 归并同名记录 ${META.rows} 行 · 数据截至 ${META.date}`;
+  document.getElementById('tbKpi').innerHTML = [
+    [META.total,'家公司'], [META.finEvents,'笔 2026 融资'],
+    [fmt(META.finTotal),'亿元 披露额'], [META.withBD,'家有 BD']
+  ].map(([n,l])=>`<div><b class="num">${n}</b><i>${l}</i></div>`).join('');
+  renderTabs();
+  if(tab==='ov') renderOverview();
+  else if(tab==='lib') renderLib();
+  else if(tab==='fin') renderFin();
+  else if(tab==='bd') renderBD();
+  else renderNotes();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t=>
+    `<div class="tab ${t.id===tab?'active':''}" onclick="switchTab('${t.id}')">${t.label}${
+      t.cnt?`<span class="cnt">${t.cnt}</span>`:''}</div>`).join('');
+}
+function switchTab(id){ tab=id; render(); }
+function dispose(){ charts.forEach(c=>{try{c.dispose()}catch(e){}}); charts=[]; }
+function mkChart(id, opt){
+  const el = document.getElementById(id); if(!el) return;
+  const c = echarts.init(el, null, {renderer:'canvas'});
+  c.setOption(opt); charts.push(c);
+}
+
+/* ============ 总览 ============ */
+function renderOverview(){
+  dispose();
+  const topAmt = [...CO].filter(c=>c.amt>0).sort((a,b)=>b.amt-a.amt).slice(0,12);
+  const modCards = MODS.map(m=>`
+    <div class="mod" onclick="jumpMod('${m.code}')">
+      <div class="bar" style="background:${m.color}"></div>
+      <div class="nm"><span style="color:${m.color}">${m.short}</span><em class="num">${m.n}</em></div>
+      <div class="ds">${m.desc}</div>
+      <div class="ft"><span>披露额 <b class="num">${m.amt?fmt(m.amt)+' 亿':'—'}</b></span>
+        <span>BD <b class="num">${m.bd}</b></span>
+        <span style="margin-left:auto;color:${m.color}">进入 →</span></div>
+    </div>`).join('') + `
+    <div class="mod" style="background:#FCFDFE;border-style:dashed" onclick="switchTab('note')">
+      <div class="bar" style="background:#C9D5DD"></div>
+      <div class="nm"><span style="color:var(--faint)">未纳入名单</span><em class="num" style="color:var(--faint)">—</em></div>
+      <div class="ds">影像 / 诊断、脑机接口、生物育种、生物制造四类共 30 家：你此前已删除，本看板不自动加回。</div>
+      <div class="ft"><span>原因见「口径与来源」</span><span style="margin-left:auto;color:var(--muted)">查看 →</span></div>
+    </div>`;
+  document.getElementById('view').innerHTML = `
+  <div class="stats">
+    ${stat(META.total,'收录公司','7 个模块 · 已归并同名记录')}
+    ${stat(META.cities,'覆盖城市','口径：注册地 / 主要运营地')}
+    ${stat(META.finEvents,'2026 融资事件','涉及 '+new Set(FIN.map(f=>f.co)).size+' 家公司')}
+    ${stat(fmt(META.finTotal)+' <small>亿</small>','披露金额合计','含 IPO 募资与配售，近似值')}
+    ${stat(META.withBD,'有 BD / 授权记录','含平台授权与管线 License-out')}
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>七个模块 · 赛道构成</h2><span style="font-size:11px;color:var(--faint)">点击卡片进入该模块名单</span></div>
+    <div class="desc">一家公司只归一个模块，按当前业务重心归类，不代表其唯一业务方向。</div>
+    <div class="mods">${modCards}</div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="panel"><div class="panel-hd"><h2>模块规模对比</h2></div>
+      <div class="desc">家数（柱）× 披露金额（数字，亿元）</div><div class="chart" id="cMod"></div></div>
+    <div class="panel"><div class="panel-hd"><h2>城市分布 · Top 12</h2></div>
+      <div class="desc">北京 / 上海 / 深圳 / 杭州 / 苏州 为主要聚集地</div><div class="chart" id="cCity"></div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="panel"><div class="panel-hd"><h2>融资阶段结构</h2><span style="font-size:11px;color:var(--faint)">按公司最新一轮归类</span></div>
+      <div class="desc">药渡来源的记录多数未标年份，仅代表最新轮次</div><div class="chart" id="cStage"></div></div>
+    <div class="panel"><div class="panel-hd"><h2>2026 融资节奏</h2><span style="font-size:11px;color:var(--faint)">按披露月份</span></div>
+      <div class="desc">柱＝笔数，折线＝当月披露金额（亿元）</div><div class="chart" id="cMonth"></div></div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:16px">
+    <div class="panel"><div class="panel-hd"><h2>披露金额 Top 12</h2><span style="font-size:11px;color:var(--faint)">点击查看公司档案</span></div>
+      <div class="desc">为公司 2026 年已披露金额合计（亿元），含 IPO 募资与配售</div>
+      <div class="lb">${topAmt.map((c,i)=>lbRow(c,i,topAmt[0].amt)).join('')}</div></div>
+    <div class="panel"><div class="panel-hd"><h2>大额 BD / 授权</h2><span style="font-size:11px;color:var(--faint)">按潜在总额排序</span></div>
+      <div class="desc">金额为交易潜在总额（含里程碑），非已实现收入</div>
+      <div style="margin-top:6px">${BD.slice(0,4).map(b=>`
+        <div class="bd-item">
+          <div class="bd-top">
+            <div class="bd-pp"><b>${esc(b.licensor)}</b><i>→</i><span>${esc(b.licensee)}</span><em>${esc(b.date)}</em></div>
+            <div class="bd-amt"><b class="num">${(String(b.total).match(/([\d.]+)\s*亿美元/)||[0,b.total])[1]}</b><span>亿美元</span></div>
+          </div>
+          <div class="bd-sub"><span class="k">条款</span><span>${esc(b.cash)}</span></div>
+          <div class="bd-sub"><span class="k">标的</span><span>${esc(b.target)}</span></div>
+        </div>`).join('')}
+        <div style="text-align:right;margin-top:6px"><span class="btn ghost" onclick="switchTab('bd')">全部 ${BD.length} 笔 →</span></div>
+      </div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hd"><h2>数据质量提示</h2></div>
+    <div class="note">
+      <b>① 金额不是同一把尺子。</b>2026 年有明确日期的融资取「轮次金额」；药渡新增记录多为「最新轮次」，未标年份，只能作为轮次判断，不能当作 2026 年事件计数。<br>
+      <b>② 同名记录已归并。</b>原始 ${META.rows} 行中 ${META.merges.length} 组为同一公司在两次采集中的重复登记（如「晶泰科技」与「晶泰科技 XtalPi」），已合并为 ${META.total} 家；合并清单见「口径与来源」。<br>
+      <b>③ 大额交易多为平台授权。</b>BD 金额含里程碑，首付与潜在总额差距可达 10 倍以上，看首付更接近真实现金流。
+    </div>
+  </div>`;
+  drawOverviewCharts();
+}
+function stat(n,l,x){ return `<div class="stat"><div class="l">${l}</div><div class="n num">${n}</div><div class="x">${x||''}</div></div>`; }
+function lbRow(c,i,mx){
+  const p = mx? Math.max(c.amt/mx*100,1.5):0;
+  return `<div class="lb-row" onclick="openByName('${esc(c.name).replace(/'/g,"\\'")}')">
+    <span class="i num">${i+1}</span>
+    <span class="nm">${esc(c.name)}<em>${esc(c.city)}</em></span>
+    <span class="vv num">${fmt(c.amt)}</span>
+    <span class="lb-track"><i style="display:block;height:3px;width:${p}%;background:${c.color};opacity:.55;border-radius:2px"></i></span>
+  </div>`;
+}
+
+function drawOverviewCharts(){
+  const modN = MODS.map(m=>({name:m.short, n:m.n, amt:m.amt, color:m.color}));
+  mkChart('cMod', {
+    grid:{left:96,right:52,top:8,bottom:6},
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}, formatter:p=>{
+      const m = modN.slice().reverse()[p[0].dataIndex];
+      return `<b>${m.name}</b><br/>公司 ${m.n} 家<br/>披露额 ${m.amt?fmt(m.amt)+' 亿元':'—'}`;}},
+    xAxis:{type:'value', max:v=>Math.ceil(v.max*1.38), splitLine:{lineStyle:{color:'#F0F3F5'}},
+      axisLabel:{fontSize:10,color:'#94A1AC',show:false}, axisTick:{show:false}, axisLine:{show:false}},
+    yAxis:{type:'category', data:modN.map(m=>m.name).reverse(), axisLabel:{fontSize:11,color:'#4C5A66'},
+      axisLine:{show:false}, axisTick:{show:false}},
+    series:[{type:'bar', data:modN.map(m=>m.n).reverse(), barWidth:13,
+      itemStyle:{color:p=>modN.slice().reverse()[p.dataIndex].color, borderRadius:[0,3,3,0], opacity:.85},
+      label:{show:true, position:'right', fontSize:11, color:'#67757F',
+        formatter:p=>`${p.value} 家${modN.slice().reverse()[p.dataIndex].amt?' · '+fmt(modN.slice().reverse()[p.dataIndex].amt)+' 亿':''}`}}]
+  });
+
+  const city = DATA.cityStat.slice(0,12);
+  mkChart('cCity', {
+    grid:{left:8,right:8,top:24,bottom:44},
+    tooltip:{trigger:'axis', axisPointer:{type:'shadow'}},
+    xAxis:{type:'category', data:city.map(c=>c[0]), axisLabel:{rotate:38,fontSize:10.5,color:'#4C5A66',interval:0},
+      axisTick:{show:false}, axisLine:{lineStyle:{color:'#E4E9ED'}}},
+    yAxis:{type:'value', splitLine:{lineStyle:{color:'#F0F3F5'}}, axisLabel:{fontSize:10,color:'#94A1AC'}},
+    series:[{type:'bar', data:city.map(c=>c[1]), barWidth:16, itemStyle:{color:'#2F6D8E',opacity:.8,borderRadius:[3,3,0,0]},
+      label:{show:true,position:'top',fontSize:10.5,color:'#67757F'}}]
+  });
+
+  const order = ['早期','A 轮','B 轮','C 轮及以后','IPO / 上市','战略 / 并购','无一级融资','未披露'];
+  const stMap = {}; DATA.stageStat.forEach(s=>stMap[s[0]]=s[1]);
+  const stData = order.filter(k=>stMap[k]).map(k=>({name:k, value:stMap[k]}));
+  mkChart('cStage', {
+    tooltip:{trigger:'item', formatter:'{b}<br/>{c} 家（{d}%）'},
+    legend:{orient:'vertical', right:2, top:'middle', itemWidth:8, itemHeight:8, itemGap:9,
+      icon:'roundRect', textStyle:{fontSize:11,color:'#4C5A66'},
+      formatter:n=>`${n}　${stMap[n]}`},
+    title:{text:META.total, subtext:'家公司', left:'29%', top:'41%', textAlign:'center',
+      textStyle:{fontSize:22,fontWeight:600,color:'#16222E'},
+      subtextStyle:{fontSize:10.5,color:'#94A1AC'}},
+    color:['#9DB4C0','#7FA6BE','#4E86A6','#2F6D8E','#1B4F72','#4C7284','#B9C4CC','#DCE3E8'],
+    series:[{type:'pie', radius:['48%','70%'], center:['30%','50%'],
+      itemStyle:{borderColor:'#fff',borderWidth:1.5},
+      label:{show:false}, labelLine:{show:false},
+      emphasis:{scale:true,scaleSize:4},
+      data:stData}]
+  });
+
+  const mo = DATA.monthStat.filter(m=>m[0].startsWith('2026')).map(m=>m[0].slice(5));
+  const moN = DATA.monthStat.filter(m=>m[0].startsWith('2026')).map(m=>m[1]);
+  const moA = mo.map((_,i)=>{
+    const key = '2026-'+mo[i];
+    return Math.round(FIN.filter(f=>f.date.slice(0,7)===key).reduce((s,f)=>s+f.yi,0)*10)/10;
+  });
+  mkChart('cMonth', {
+    grid:{left:40,right:44,top:26,bottom:26},
+    tooltip:{trigger:'axis'},
+    xAxis:{type:'category',data:mo,axisLabel:{fontSize:10.5,color:'#4C5A66'},axisTick:{show:false},axisLine:{lineStyle:{color:'#E4E9ED'}}},
+    yAxis:[{type:'value',name:'笔数',nameTextStyle:{fontSize:10,color:'#94A1AC'},splitLine:{lineStyle:{color:'#F0F3F5'}},axisLabel:{fontSize:10,color:'#94A1AC'}},
+           {type:'value',name:'亿元',nameTextStyle:{fontSize:10,color:'#94A1AC'},splitLine:{show:false},axisLabel:{fontSize:10,color:'#94A1AC'}}],
+    series:[
+      {name:'笔数',type:'bar',data:moN,barWidth:14,itemStyle:{color:'#2F6D8E',opacity:.75,borderRadius:[3,3,0,0]}},
+      {name:'金额',type:'line',yAxisIndex:1,data:moA,smooth:true,symbol:'circle',symbolSize:5,
+        lineStyle:{color:'#9C6B1B',width:1.6},itemStyle:{color:'#9C6B1B'}}
+    ]
+  });
+}
+
+/* ============ 公司库 ============ */
+function matched(){
+  let rs = CO.slice();
+  if(F.mod) rs = rs.filter(c=>c.code===F.mod);
+  if(F.city) rs = rs.filter(c=>c.city===F.city);
+  if(F.stage) rs = rs.filter(c=>c.stage===F.stage);
+  if(F.amt) rs = rs.filter(c=>c.amt>0);
+  if(F.bd) rs = rs.filter(c=>c.hasBD);
+  if(F.kw){
+    const k = F.kw.toLowerCase();
+    rs = rs.filter(c=>[c.name,c.city,c.mod,c.track,c.tech,c.progress,c.inv,c.pos,c.risk]
+      .join(' ').toLowerCase().includes(k));
+  }
+  const sk = sortKey;
+  rs.sort((a,b)=>{
+    let va=a[sk], vb=b[sk];
+    if(sk==='name'||sk==='city'||sk==='mod'||sk==='stage'){ va=String(va); vb=String(vb);
+      return sortAsc? va.localeCompare(vb,'zh'): vb.localeCompare(va,'zh'); }
+    if(sk==='year'){ va=parseInt(va)||0; vb=parseInt(vb)||0; }
+    return sortAsc? va-vb : vb-va;
+  });
+  return rs;
+}
+
+function renderLib(){
+  dispose();
+  const cities = [...new Set(CO.map(c=>c.city).filter(c=>c!=='—'))].sort((a,b)=>a.localeCompare(b,'zh'));
+  const stages = ['早期','A 轮','B 轮','C 轮及以后','IPO / 上市','战略 / 并购','无一级融资','未披露'];
+  const modOpts = MODS.map(m=>`<option value="${m.code}" ${F.mod===m.code?'selected':''}>${m.short}（${m.n}）</option>`).join('');
+  document.getElementById('view').innerHTML = `
+  <div class="panel">
+    <div class="panel-hd"><h2>公司库</h2>
+      <span style="font-size:11px;color:var(--faint)">点公司名看完整档案 · 点标签直接筛</span></div>
+    <div class="desc">每家一行；融资与 BD 事件在档案内按时间纵向排列，不拆成多行。</div>
+    <div class="toolbar">
+      <div class="fg"><label>关键词</label><input type="text" class="search" id="fKw" placeholder="公司 / 技术 / 投资方 / 城市…" value="${esc(F.kw)}" oninput="onKw(this.value)"></div>
+      <div class="fg"><label>模块</label><select onchange="setF('mod',this.value)">
+        <option value="">全部模块</option>${modOpts}</select></div>
+      <div class="fg"><label>城市</label><select onchange="setF('city',this.value)">
+        <option value="">全部城市</option>${cities.map(c=>`<option ${F.city===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="fg"><label>阶段</label><select onchange="setF('stage',this.value)">
+        <option value="">全部阶段</option>${stages.map(s=>`<option ${F.stage===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      <button class="btn ${F.amt?'on':''}" onclick="setF('amt',${!F.amt})">有披露金额</button>
+      <button class="btn ${F.bd?'on':''}" onclick="setF('bd',${!F.bd})">有 BD 记录</button>
+      <button class="btn ghost" onclick="resetF()">清空条件</button>
+    </div>
+    <div class="active-filters" id="af"></div>
+    <div id="libTable"></div>
+  </div>`;
+  drawLib();
+}
+
+function onKw(v){ F.kw=v; drawLib(); }
+function setF(k,v){ F[k]=v; renderLib(); }
+function resetF(){ F={mod:'',city:'',stage:'',kw:'',amt:false,bd:false}; renderLib(); }
+function jumpMod(code){ F={mod:code,city:'',stage:'',kw:'',amt:false,bd:false}; tab='lib'; render(); }
+
+function afChips(){
+  const map = {mod:'模块',city:'城市',stage:'阶段'};
+  let out = [];
+  Object.keys(map).forEach(k=>{ if(F[k]) out.push(`<span class="af"><b>${map[k]}</b>${esc(F[k]===''?'':(k==='mod'?(MODMAP[F[k]]||{}).short:F[k]))}<span onclick="setF('${k}','')">×</span></span>`); });
+  if(F.kw) out.push(`<span class="af"><b>搜索</b>${esc(F.kw)}<span onclick="F.kw='';renderLib()">×</span></span>`);
+  if(F.amt) out.push(`<span class="af"><b>仅看</b>有披露金额<span onclick="setF('amt',false)">×</span></span>`);
+  if(F.bd) out.push(`<span class="af"><b>仅看</b>有 BD<span onclick="setF('bd',false)">×</span></span>`);
+  return out.join('');
+}
+
+const COLS = [
+  {k:'name',  t:'公司',        s:1, w:''},
+  {k:'mod',   t:'模块',        s:1, w:'116px'},
+  {k:'city',  t:'城市',        s:1, w:'80px'},
+  {k:'year',  t:'成立',        s:1, w:'58px'},
+  {k:'stage', t:'阶段',        s:1, w:'92px'},
+  {k:'amt',   t:'2026 披露额', s:1, w:'118px'},
+  {k:'ev',    t:'事件',        s:0, w:'112px'},
+  {k:'tech',  t:'技术方向 / 平台', s:0, w:''},
+];
+const evCell = c => {
+  const bits = [];
+  if(c.finCnt) bits.push(`<span class="tag amber">融资 ${c.finCnt}</span>`);
+  if(c.bdCnt) bits.push(`<span class="tag green">BD ${c.bdCnt}</span>`);
+  return bits.length ? bits.join(' ') : '<span style="color:var(--faint)">—</span>';
+};
+
+function drawLib(){
+  const rs = matched(); curRows = rs;
+  document.getElementById('af').innerHTML = afChips();
+  let h = `<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px">
+    <div style="font-size:12px;color:var(--muted)">命中 <b class="num" style="color:var(--accent)">${rs.length}</b> 家
+      <span style="color:var(--faint)">／ 共 ${CO.length} 家</span></div>
+    <div style="font-size:10.5px;color:var(--faint)">点击表头排序</div></div>`;
+  h += `<div class="tw"><table><thead><tr>`;
+  COLS.forEach(c=>{
+    h += `<th class="${c.s?'s':''}" style="${c.w?'width:'+c.w:''}" ${c.s?`onclick="sortBy('${c.k}')"`:''}>${c.t}${
+      sortKey===c.k?`<span class="ar">${sortAsc?'▲':'▼'}</span>`:''}</th>`;
+  });
+  h += `<th style="width:22px"></th></tr></thead><tbody>`;
+  if(!rs.length){
+    h += `<tr><td colspan="9"><div class="empty">没有符合条件的公司，试试放宽筛选</div></td></tr>`;
+  }
+  rs.forEach((c,i)=>{
+    const m = MODMAP[c.code];
+    h += `<tr class="clickable" onclick="openCompany(${i})">
+      <td><span class="co">${esc(c.name)}${c.listing?`<span class="lk">${esc(c.listing.split('/')[0].trim())}</span>`:''}</span></td>
+      <td><span class="tag mod" style="color:${m.color};background:${m.color}12" onclick="tagClick(event,'mod','${c.code}')">
+        <span class="dot" style="background:${m.color}"></span>${m.short}</span></td>
+      <td>${c.city==='—'?'<span style="color:var(--faint)">—</span>':`<span class="tag city" onclick="tagClick(event,'city','${esc(c.city)}')">${esc(c.city)}</span>`}</td>
+      <td class="num" style="color:var(--muted)">${esc(c.year)||'—'}</td>
+      <td><span class="tag stage ${c.stage==='未披露'||c.stage==='无一级融资'?'none':''}"
+        onclick="tagClick(event,'stage','${c.stage}')">${c.stage}</span></td>
+      <td>${c.amt?`<span class="amt"><span class="tr"><i style="width:${Math.min(c.amt/65*100,100)}%"></i></span><span class="v num">${fmt(c.amt)} 亿</span></span>`
+        :'<span style="color:var(--faint);font-size:11.5px">—</span>'}</td>
+      <td>${evCell(c)}</td>
+      <td><span class="tk">${esc(c.tech)||'—'}</span></td>
+      <td class="arrow">›</td>
+    </tr>`;
+  });
+  h += `</tbody></table></div>`;
+  h += `<div class="foot">共 ${rs.length} 家。金额为 2026 年已披露融资（含 IPO 募资 / 配售）合计，近似值；「—」表示无 2026 年披露金额。</div>`;
+  document.getElementById('libTable').innerHTML = h;
+}
+function sortBy(k){
+  if(sortKey===k) sortAsc=!sortAsc; else { sortKey=k; sortAsc=(k==='name'||k==='city'); }
+  drawLib();
+}
+function tagClick(ev, k, v){
+  ev.stopPropagation();
+  F={mod:'',city:'',stage:'',kw:'',amt:false,bd:false};
+  F[k]=v; tab='lib'; render();
+}
+
+/* ============ 融资 ============ */
+let finMod='', finSort='yi', finAsc=false;
+function renderFin(){
+  dispose();
+  const modOpts = MODS.map(m=>`<option value="${m.code}" ${finMod===m.code?'selected':''}>${m.short}</option>`).join('');
+  const rs = FIN.filter(f=>!finMod || (MODMAP[finMod]||{}).full===f.mod || f.co && (CO.find(c=>c.name===f.co)||{}).code===finMod)
+    .slice().sort((a,b)=> finAsc? a[finSort]-b[finSort] : b[finSort]-a[finSort]);
+  const maxYi = Math.max(...FIN.map(f=>f.yi), 1);
+  const groups = {};
+  FIN.forEach(f=>{ groups[f.mod]=(groups[f.mod]||0)+f.yi; });
+  document.getElementById('view').innerHTML = `
+  <div class="stats" style="grid-template-columns:repeat(4,1fr)">
+    ${stat(FIN.length,'2026 融资事件','有明确月份 / 日期')}
+    ${stat(fmt(FIN.reduce((s,f)=>s+f.yi,0))+' <small>亿</small>','折合披露总额','按事件加总，近似')}
+    ${stat(new Set(FIN.map(f=>f.co)).size,'涉及公司','单家最多见 3 轮')}
+    ${stat(fmt(Math.max(...FIN.map(f=>f.yi)))+' <small>亿</small>','单笔最大',(f=>f.co.length>10?f.co.slice(0,10)+'…':f.co)(FIN.slice().sort((a,b)=>b.yi-a.yi)[0]))}
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><h2>2026 融资事件明细</h2><span style="font-size:11px;color:var(--faint)">点公司名打开档案</span></div>
+    <div class="desc">金额列为折算人民币近似值，原币口径见「金额（原文）」。药渡来源的「最新轮次」不含年份，未计入本表。</div>
+    <div class="toolbar">
+      <div class="fg"><label>模块</label><select onchange="finMod=this.value;renderFin()">
+        <option value="">全部模块</option>${modOpts}</select></div>
+      <button class="btn" onclick="finSort='yi';finAsc=!finAsc;renderFin()">按金额 ${finAsc?'↑':'↓'}</button>
+      <button class="btn" onclick="finSort='date';finAsc=!finAsc;renderFin()">按日期</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th style="width:86px">日期</th><th style="width:150px">公司</th><th style="width:110px">模块</th>
+      <th style="width:76px">轮次</th><th style="width:96px">折合亿元</th><th style="width:200px">金额（原文）</th><th>投资方 / 备注</th></tr></thead>
+      <tbody>${rs.map(f=>{
+        const c = CO.find(x=>x.name===f.co); const m = c?MODMAP[c.code]:MODS.find(x=>x.full===f.mod);
+        return `<tr class="clickable" onclick="${c?`openByName('${esc(c.name).replace(/'/g,"\\'")}')`:''}">
+          <td class="num" style="color:var(--muted)">${esc(f.date)}</td>
+          <td><span class="co">${esc(f.co)}</span></td>
+          <td>${m?`<span class="tag mod" style="color:${m.color};background:${m.color}12" onclick="event.stopPropagation();jumpMod('${m.code}')">${m.short}</span>`:esc(f.mod)}</td>
+          <td><span class="tag stage">${esc(f.round)}</span></td>
+          <td><span class="amt"><span class="tr"><i style="width:${Math.max(f.yi/maxYi*100,2)}%"></i></span><span class="v num">${f.yi?fmt(f.yi):'—'}</span></span></td>
+          <td style="font-size:11.5px;color:var(--muted)">${esc(f.amount)}</td>
+          <td style="font-size:11.5px;color:var(--muted)">${esc(f.inv)}</td></tr>`;
+      }).join('')}</tbody></table></div>
+    <div class="foot">共 ${rs.length} 笔。合计 ${fmt(rs.reduce((s,f)=>s+f.yi,0))} 亿元（近似）。</div>
+  </div>`;
+}
+
+/* ============ BD ============ */
+function renderBD(){
+  dispose();
+  const usd = s => { const m=String(s).match(/([\d.]+)\s*亿美元/); return m?parseFloat(m[1]):0; };
+  const rs = BD.slice().sort((a,b)=>usd(b.total)-usd(a.total));
+  document.getElementById('view').innerHTML = `
+  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+    ${stat(BD.length,'BD / 授权交易','表内已核对的 8 笔')}
+    ${stat(fmt(rs.reduce((s,b)=>s+usd(b.total),0))+' <small>亿美元</small>','潜在总额','含里程碑，非已实现')}
+    ${stat(new Set(BD.map(b=>b.licensor)).size,'家授权方','英矽智能 / 华深 / 剂泰 / 晶泰')}
+  </div>
+  <div class="grid2" style="grid-template-columns:1.6fr 1fr;align-items:start">
+  <div class="panel">
+    <div class="panel-hd"><h2>对外授权与平台合作</h2><span style="font-size:11px;color:var(--faint)">按潜在总额降序</span></div>
+    <div class="desc">AI 制药公司的收入兑现主要看首付与近期付款；潜在总额含里程碑，二者常差 10 倍以上。</div>
+    ${rs.map(b=>{
+      const m = String(b.total).match(/([\d.]+)\s*亿美元/);
+      const amtNum = m? m[1] : b.total;
+      const extra = String(b.total).match(/[（(]([^）)]*)[）)]/);
+      return `<div class="bd-item">
+        <div class="bd-top">
+          <div class="bd-pp"><b>${esc(b.licensor)}</b><i>→</i><span>${esc(b.licensee)}</span><em>${esc(b.date)}</em></div>
+          <div class="bd-amt"><b class="num">${esc(amtNum)}</b><span>${m?'亿美元':''}${extra?`　${esc(extra[1])}`:''}</span></div>
+        </div>
+        <div class="bd-sub"><span class="k">条款</span><span>${esc(b.cash)}</span></div>
+        <div class="bd-sub"><span class="k">标的</span><span>${esc(b.target)}</span></div>
+      </div>`;}).join('')}
+    <div class="foot">金额单位按原文保留（美元 / 港元）。仅收录已公开披露条款的交易，未披露金额的合作未入表。</div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><h2>授权方汇总</h2></div>
+    <div class="desc">按潜在总额（亿美元）合计，括号内为交易笔数</div>
+    ${(()=>{
+      const agg = {};
+      rs.forEach(b=>{ const m=String(b.total).match(/([\d.]+)\s*亿美元/); const v=m?parseFloat(m[1]):0;
+        agg[b.licensor] = agg[b.licensor] || {v:0,n:0}; agg[b.licensor].v+=v; agg[b.licensor].n++; });
+      const list = Object.entries(agg).sort((a,b)=>b[1].v-a[1].v);
+      const mx = list[0][1].v;
+      return list.map(([k,o])=>`
+        <div style="padding:9px 0;border-bottom:1px dashed var(--line-2)">
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <span style="font-size:12.5px;font-weight:600">${esc(k)}</span>
+            <span style="font-size:10.5px;color:var(--faint)">${o.n} 笔</span>
+            <span style="margin-left:auto;font-size:12.5px;color:var(--accent);font-weight:600" class="num">${fmt(o.v)}</span>
+          </div>
+          <div style="height:3px;background:#F1F4F6;border-radius:2px;margin-top:6px">
+            <i style="display:block;height:3px;width:${o.v/mx*100}%;background:var(--accent-2);opacity:.6;border-radius:2px"></i></div>
+        </div>`).join('');
+    })()}
+    <div class="note" style="margin-top:14px">
+      <b>看什么。</b>授权方集中度极高：英矽智能一家占 4 笔，说明其平台型管线是主要变现通道；华深智药两笔均对赛诺菲，属深度绑定的平台合作。<br>
+      <b>别看什么。</b>潜在总额不能加总当作收入，首付与近期付款才接近真实现金流。
+    </div>
+  </div></div>`;
+}
+
+/* ============ 口径 ============ */
+function renderNotes(){
+  dispose();
+  const mergeHtml = META.merges.map(g=>`<li>${g.map(n=>esc(n)).join('　＝　')}</li>`).join('');
+  document.getElementById('view').innerHTML = `
+  <div class="panel">
+    <div class="panel-hd"><h2>口径</h2></div>
+    <div class="note" style="line-height:1.9">
+      <b>收录范围</b>　AI 与生命科学结合的中国大陆主体，不限于药物研发；含模型/平台公司、AI 驱动的 Biotech、自建 AI 的药企、以及 CXO 的 AI 工具链。一家公司只归一个模块。<br>
+      <b>一家一行</b>　融资、BD 等事件在档案内按时间纵向排列，不拆多行——便于看单家公司的完整故事线。<br>
+      <b>金额口径</b>　2026 年融资按披露轮次金额折算人民币（近似）；IPO 募资与配售计入。BD 金额为潜在总额（含里程碑），另单列首付/已确定现金。<br>
+      <b>未计入</b>　药渡来源的「最新轮次」不含年份，仅用于判断阶段，不计入 2026 融资事件数与金额。
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><h2>同名记录归并 · ${META.merges.length} 组</h2>
+      <span style="font-size:11px;color:var(--faint)">${META.rows} 行 → ${META.total} 家</span></div>
+    <div class="desc">两次采集（原有名单 + 药渡补采）对同一公司使用了不同写法，看板已按去除英文与标点后的名称合并，档案内保留信息更全的一条并互补字段。</div>
+    <div class="note" style="background:#fff">
+      <ol style="margin-left:18px;line-height:2;font-size:12px;color:#3A4A57">${mergeHtml}</ol>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hd"><h2>数据来源</h2></div>
+    <div class="note" style="line-height:1.9">
+      ① 药渡 <b>data.pharmacodia.com</b>「行业领域＝人工智能」标签 263 家（2026-12-07 采集），经筛选保留 55 家并入；<br>
+      ② 公司官网、公告与公开报道交叉核对（融资轮次、BD 条款、管线进展）；<br>
+      ③ 上市公司代码与募资信息取自公开披露。<br><br>
+      <b>需注意</b>：药渡来源记录的创始人、成立时间、金额多为空缺或未标年份，档案中已在「待核实 / 风险点」标注；影像/诊断、脑机接口、生物育种、生物制造四类共 30 家此前已从名单删除，本看板未自动加回。
+    </div>
+  </div>`;
+}
+
+/* ============ 档案抽屉 ============ */
+function openByName(name){
+  const i = CO.findIndex(c=>c.name===name);
+  if(i<0) return;
+  curRows = CO; openCompany(i);
+}
+function openCompany(i){
+  const c = curRows[i]; if(!c) return;
+  curIdx = CO.indexOf(c);
+  const m = MODMAP[c.code];
+  const finRows = FIN.filter(f=>f.co===c.name).sort((a,b)=>b.date.localeCompare(a.date));
+  const html = `
+  <div class="dw-hd">
+    <button class="dw-x" onclick="closeDrawer()">✕</button>
+    <div class="dw-eye">${esc(m.full)}</div>
+    <h2>${esc(c.name)}</h2>
+    <div class="dw-meta">
+      <span class="tag mod" style="color:${m.color};background:${m.color}12"><span class="dot" style="background:${m.color}"></span>${m.short}</span>
+      ${c.city!=='—'?`<span class="tag city">${esc(c.city)}</span>`:''}
+      <span class="tag stage ${c.stage==='未披露'||c.stage==='无一级融资'?'none':''}">${c.stage}</span>
+      ${c.founded?`<span class="tag city">成立 ${esc(c.founded)}</span>`:''}
+      ${c.amt?`<span class="tag amber">2026 披露 ${fmt(c.amt)} 亿元</span>`:''}
+      ${c.hasBD?`<span class="tag green">有 BD ${c.bdEvents.length} 笔</span>`:''}
+    </div>
+  </div>
+  <div class="dw-bd">
+    ${c.pos?`<div class="dw-lead">${esc(c.pos)}</div>`:''}
+    <div class="sec"><h3>基本信息</h3>
+      <dl class="kv">
+        <dt>城市 / 主体</dt><dd>${esc(c.city)||'—'}${c.listing?`　<span class="tag city">${esc(c.listing)}</span>`:''}</dd>
+        <dt>成立时间</dt><dd>${esc(c.founded)||'—'}</dd>
+        <dt>创始人 / 团队</dt><dd>${esc(c.team)||'—'}</dd>
+        <dt>赛道</dt><dd>${esc(c.track)||esc(m.full)}</dd>
+        ${c.block?`<dt>业务分块</dt><dd>${esc(c.block)}</dd>`:''}
+      </dl>
+    </div>
+    <div class="sec"><h3>技术方向 / 平台</h3><p>${esc(c.tech)||'—'}</p></div>
+    <div class="sec"><h3>最新进展 / 管线</h3><p>${esc(c.progress)||'—'}</p></div>
+    <div class="sec"><h3>融资事件</h3>
+      ${c.finEvents.length? c.finEvents.map(e=>{
+        const hit = finRows.find(f=>f.date && e.date && (f.date.startsWith(e.date)||e.date.startsWith(f.date)));
+        return `<div class="ev">
+          ${e.date?`<div class="d num">${esc(e.date)}</div>`:''}
+          <div class="r">${esc(e.round)||'—'}${e.amount?`　<span class="a">${esc(e.amount)}</span>`:''}
+            ${hit&&hit.yi?`<span class="tag amber" style="margin-left:6px">≈ ${fmt(hit.yi)} 亿元</span>`:''}</div>
+          ${e.note?`<div class="a" style="font-size:11px;color:var(--faint)">${esc(e.note)}</div>`:''}
+        </div>`;}).join('') : '<p style="color:var(--faint)">— 未见 2026 年一级融资披露</p>'}
+    </div>
+    ${c.bdEvents.length?`<div class="sec"><h3>BD / 授权交易</h3>
+      ${c.bdEvents.map(b=>`<div class="bd-item">
+        ${b.date?`<div class="d num" style="font-size:11px;color:var(--accent)">${esc(b.date)}</div>`:''}
+        <div style="font-size:12px;color:#33424F;line-height:1.7">${esc(b.text)}</div></div>`).join('')}
+    </div>`:''}
+    <div class="sec"><h3>主要投资方</h3><p>${esc(c.inv)||'—'}</p></div>
+    ${c.basis?`<div class="sec"><h3>归类判断依据</h3><p>${esc(c.basis)}</p></div>`:''}
+    <div class="sec"><h3>待核实 / 风险点</h3>
+      <div class="callout">${esc(c.risk)||'—'}</div></div>
+    ${c.phd?`<div class="sec"><h3>来源标注</h3>
+      <div class="callout g">本条主体来自药渡「人工智能」标签，其余字段（创始人、成立时间、金额）未经二次核实。</div></div>`:''}
+  </div>
+  <div class="dw-ft">
+    <button class="btn" onclick="stepCompany(-1)">← 上一家</button>
+    <span class="mid">${curIdx+1} / ${CO.length}　·　Esc 关闭</span>
+    <button class="btn" onclick="stepCompany(1)">下一家 →</button>
+  </div>`;
+  document.getElementById('drawer').innerHTML = html;
+  document.getElementById('drawer').classList.add('on');
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('drawer').setAttribute('aria-hidden','false');
+  document.querySelector('.dw-bd').scrollTop = 0;
+}
+function stepCompany(d){
+  const n = (curIdx + d + CO.length) % CO.length;
+  curRows = CO; curIdx = n;
+  const c = CO[n];
+  const m = MODMAP[c.code];
+  const finRows = FIN.filter(f=>f.co===c.name).sort((a,b)=>b.date.localeCompare(a.date));
+  // 复用同一渲染
+  const tmp = curRows; curRows = CO; openCompany(n); curRows = tmp;
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('on');
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('drawer').setAttribute('aria-hidden','true');
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape') closeDrawer();
+  if(document.getElementById('drawer').classList.contains('on')){
+    if(e.key==='ArrowRight') stepCompany(1);
+    if(e.key==='ArrowLeft') stepCompany(-1);
+  }
+});
+
+render();
+</script>
+</body>
+</html>
